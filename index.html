@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROWEB · Аналитика открытых уроков</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.css">
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  body { font-family: Roboto, system-ui, sans-serif; }
+  .kpi-value { font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+  .tbl th { font-weight: 500 !important; color: rgba(0,0,0,.6) !important; white-space: nowrap; }
+  .tbl td, .tbl th { text-align: right !important; }
+  .tbl td:first-child, .tbl th:first-child { text-align: left !important; }
+  .row-click { cursor: pointer; }
+  .row-click:hover td { background: rgba(30,90,168,.06); }
+  .row-active td { background: rgba(30,90,168,.10) !important; }
+  .sub-row td { background: #FAFBFC; font-size: 13px !important; color: rgba(0,0,0,.7); }
+  .muted { color: rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script type="text/x-template" id="app-tpl">
+<v-app>
+  <v-app-bar color="primary" density="comfortable" flat>
+    <v-app-bar-title>
+      <span style="font-weight:500">PROWEB</span>
+      <span class="ml-2" style="opacity:.8">Аналитика открытых уроков</span>
+    </v-app-bar-title>
+    <template v-slot:extension>
+      <v-tabs v-model="page" align-tabs="start" color="white" slider-color="#FFB74D">
+        <v-tab value="live" prepend-icon="mdi-chart-timeline-variant">Текущий период</v-tab>
+        <v-tab value="closed" prepend-icon="mdi-lock-outline">Итоги месяца</v-tab>
+      </v-tabs>
+    </template>
+  </v-app-bar>
+
+  <v-main style="background:#F3F5F8">
+    <v-container fluid style="max-width:1400px" class="py-6">
+
+      <!-- ФИЛЬТРЫ -->
+      <v-card class="mb-5" rounded="lg">
+        <v-card-text class="pb-1">
+          <v-row dense>
+            <v-col cols="12" sm="6" md="3" lg="2">
+              <v-select v-if="page==='live'" v-model="liveMonth" :items="openMonthItems" label="Период (по дате ОУ)" variant="outlined" density="compact"></v-select>
+              <v-select v-else v-model="closedMonth" :items="closedMonthItems" label="Закрытый месяц" variant="outlined" density="compact"></v-select>
+            </v-col>
+            <v-col cols="12" sm="6" md="3" lg="2"><v-select v-model="f.course" :items="D.courses.map(c=>c.name)" label="Курс" clearable variant="outlined" density="compact"></v-select></v-col>
+            <v-col cols="12" sm="6" md="3" lg="2"><v-select v-model="f.source" :items="D.sources.map(s=>s.name)" label="Источник" clearable variant="outlined" density="compact"></v-select></v-col>
+            <v-col cols="12" sm="6" md="3" lg="2"><v-select v-model="f.manager" :items="D.managers" label="Ответственный" clearable variant="outlined" density="compact"></v-select></v-col>
+            <v-col cols="12" sm="6" md="3" lg="2"><v-select v-model="f.teacher" :items="D.teachers" label="Преподаватель" clearable variant="outlined" density="compact"></v-select></v-col>
+            <v-col cols="6" sm="3" md="3" lg="1"><v-select v-model="f.branch" :items="D.branches" label="Филиал" clearable variant="outlined" density="compact"></v-select></v-col>
+            <v-col cols="6" sm="3" md="3" lg="1"><v-select v-model="f.format" :items="['Оффлайн','Онлайн']" label="Формат" clearable variant="outlined" density="compact"></v-select></v-col>
+          </v-row>
+          <div class="d-flex flex-wrap align-center ga-2 pb-3">
+            <v-chip v-if="page==='live'" color="success" variant="tonal" prepend-icon="mdi-sync" size="small">
+              Период открыт · обновлено 2 мин назад · закрытие {{ closeDate(liveMonth) }}
+            </v-chip>
+            <v-chip v-else color="primary" variant="tonal" prepend-icon="mdi-lock" size="small">
+              Закрыт {{ closeDate(closedMonth) }} · цифры зафиксированы
+            </v-chip>
+            <v-chip size="small" variant="outlined" prepend-icon="mdi-filter-variant">Воронка: Главная Воронка · только прошедшие валидацию</v-chip>
+            <v-chip v-for="(v,k) in activeFilters" :key="k" size="small" closable color="primary" @click:close="f[k]=null">{{ v }}</v-chip>
+            <v-spacer></v-spacer>
+            <template v-if="page==='closed'">
+              <v-btn size="small" variant="tonal" prepend-icon="mdi-file-pdf-box" @click="snack=true">PDF</v-btn>
+              <v-btn size="small" variant="tonal" prepend-icon="mdi-microsoft-excel" @click="snack=true">Excel</v-btn>
+            </template>
+          </div>
+        </v-card-text>
+      </v-card>
+
+      <!-- KPI -->
+      <v-row class="mb-1">
+        <v-col v-for="k in kpis" :key="k.label" cols="12" sm="6" lg="3">
+          <v-card rounded="lg" class="h-100">
+            <v-card-text>
+              <div class="d-flex align-center justify-space-between">
+                <span class="text-body-2 muted">{{ k.label }}</span>
+                <v-icon :icon="k.icon" color="primary" size="22"></v-icon>
+              </div>
+              <div class="kpi-value mt-2">{{ k.value }}</div>
+              <div class="text-body-2 mt-1 muted">{{ k.note }}</div>
+              <template v-if="page==='closed'">
+                <v-divider class="my-3"></v-divider>
+                <div class="d-flex justify-space-between text-body-2">
+                  <span class="muted">Актуально сейчас: <b style="color:#1B2430">{{ k.actual }}</b></span>
+                  <span :style="{color: k.delta ? '#2E7D32' : 'rgba(0,0,0,.5)', fontWeight: 500}">{{ k.delta ? '+' + k.delta + ' поздние' : 'без изменений' }}</span>
+                </div>
+              </template>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+
+      <!-- ВОРОНКА + СТРУКТУРА -->
+      <v-row>
+        <v-col cols="12" md="7">
+          <v-card rounded="lg" class="h-100">
+            <v-card-item>
+              <v-card-title class="text-subtitle-1 font-weight-medium">Воронка открытых уроков</v-card-title>
+              <v-card-subtitle>Доходимость {{ pct(cur.came, cur.rec) }} · ОУ → продажа {{ pct(cur.enr, cur.came) }} · сквозная {{ pct(cur.enr, cur.rec) }}</v-card-subtitle>
+            </v-card-item>
+            <v-card-text>
+              <e-chart :option="funnelOpt" height="260px"></e-chart>
+              <v-row dense class="mt-2">
+                <v-col v-for="x in extras" :key="x.label" cols="6" sm="4" md="">
+                  <v-sheet rounded="lg" color="grey-lighten-4" class="pa-3">
+                    <div class="text-caption muted">{{ x.label }}</div>
+                    <div class="text-h6 font-weight-bold">{{ x.value }}</div>
+                  </v-sheet>
+                </v-col>
+              </v-row>
+            </v-card-text>
+          </v-card>
+        </v-col>
+        <v-col cols="12" md="5">
+          <v-card rounded="lg" class="h-100">
+            <v-card-item>
+              <v-card-title class="text-subtitle-1 font-weight-medium" v-if="page==='live'">Причины отказа (Loss reason)</v-card-title>
+              <v-card-title class="text-subtitle-1 font-weight-medium" v-else>Динамика по закрытым месяцам</v-card-title>
+              <v-card-subtitle v-if="page==='live'">среди записанных на ОУ в периоде</v-card-subtitle>
+              <v-card-subtitle v-else>зафиксированные значения</v-card-subtitle>
+            </v-card-item>
+            <v-card-text>
+              <e-chart v-if="page==='live'" :option="lossOpt" height="330px"></e-chart>
+              <e-chart v-else :option="trendOpt" height="330px"></e-chart>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+
+      <!-- РАЗРЕЗЫ -->
+      <v-card rounded="lg" class="mt-5">
+        <v-tabs v-model="cut" color="primary" class="px-2">
+          <v-tab value="course" prepend-icon="mdi-school-outline">По курсам</v-tab>
+          <v-tab value="source" prepend-icon="mdi-bullhorn-outline">По источникам</v-tab>
+          <v-tab value="manager" prepend-icon="mdi-account-tie-outline">По менеджерам</v-tab>
+        </v-tabs>
+        <v-divider></v-divider>
+        <v-card-text>
+          <!-- КУРСЫ -->
+          <template v-if="cut==='course'">
+            <e-chart :option="courseOpt" height="300px"></e-chart>
+            <div class="text-caption muted mt-2 mb-1">Нажмите на строку, чтобы отфильтровать весь дашборд по курсу</div>
+            <div style="overflow-x:auto">
+            <v-table class="tbl" density="comfortable">
+              <thead><tr>
+                <th>Курс</th><th>Преподаватель</th><th>ОУ</th><th>Записано</th><th>Пришло</th><th>Доходимость</th><th>Набор</th><th>ОУ → продажа</th><th>Сквозная</th>
+              </tr></thead>
+              <tbody>
+                <tr v-for="r in byCourse" :key="r.name" class="row-click" :class="{'row-active': f.course===r.name}" @click="f.course = f.course===r.name ? null : r.name">
+                  <td class="font-weight-medium">{{ r.name }}</td><td>{{ r.teacher }}</td><td>{{ r.lessons }}</td>
+                  <td>{{ r.rec }}</td><td>{{ r.came }}</td><td>{{ pct(r.came, r.rec) }}</td>
+                  <td class="font-weight-bold">{{ r.enr }}</td><td>{{ pct(r.enr, r.came) }}</td><td>{{ pct(r.enr, r.rec) }}</td>
+                </tr>
+                <tr>
+                  <td class="font-weight-bold">Итого</td><td></td><td>{{ sum(byCourse,'lessons') }}</td>
+                  <td class="font-weight-bold">{{ cur.rec }}</td><td class="font-weight-bold">{{ cur.came }}</td><td class="font-weight-bold">{{ pct(cur.came, cur.rec) }}</td>
+                  <td class="font-weight-bold">{{ cur.enr }}</td><td class="font-weight-bold">{{ pct(cur.enr, cur.came) }}</td><td class="font-weight-bold">{{ pct(cur.enr, cur.rec) }}</td>
+                </tr>
+              </tbody>
+            </v-table>
+            </div>
+          </template>
+
+          <!-- ИСТОЧНИКИ -->
+          <template v-if="cut==='source'">
+            <e-chart :option="sourceOpt" height="300px"></e-chart>
+            <div class="text-caption muted mt-2 mb-1">Нажмите на источник, чтобы раскрыть кампании (utm_campaign)</div>
+            <div style="overflow-x:auto">
+            <v-table class="tbl" density="comfortable">
+              <thead><tr>
+                <th>Источник / кампания</th><th>Лидов</th><th>Записано</th><th>Пришло</th><th>Доходимость</th><th>Набор</th><th>Сквозная</th><th>Доля набора</th>
+              </tr></thead>
+              <tbody>
+                <template v-for="r in bySource" :key="r.name">
+                  <tr class="row-click" @click="toggleSource(r.name)">
+                    <td class="font-weight-medium"><v-icon size="18" class="mr-1">{{ openSources[r.name] ? 'mdi-chevron-down' : 'mdi-chevron-right' }}</v-icon>{{ r.name }}</td>
+                    <td>{{ r.leads }}</td><td>{{ r.rec }}</td><td>{{ r.came }}</td><td>{{ pct(r.came, r.rec) }}</td>
+                    <td class="font-weight-bold">{{ r.enr }}</td><td>{{ pct(r.enr, r.rec) }}</td><td>{{ pct(r.enr, cur.enr) }}</td>
+                  </tr>
+                  <template v-if="openSources[r.name]">
+                    <tr v-for="c in r.campaigns" :key="r.name + c.name" class="sub-row">
+                      <td style="padding-left:40px">{{ c.name }}</td><td>{{ c.leads }}</td><td>{{ c.rec }}</td><td>{{ c.came }}</td><td>{{ pct(c.came, c.rec) }}</td>
+                      <td>{{ c.enr }}</td><td>{{ pct(c.enr, c.rec) }}</td><td>{{ pct(c.enr, cur.enr) }}</td>
+                    </tr>
+                  </template>
+                </template>
+              </tbody>
+            </v-table>
+            </div>
+          </template>
+
+          <!-- МЕНЕДЖЕРЫ -->
+          <template v-if="cut==='manager'">
+            <e-chart :option="managerOpt" height="300px"></e-chart>
+            <div style="overflow-x:auto" class="mt-2">
+            <v-table class="tbl" density="comfortable">
+              <thead><tr>
+                <th>Ответственный</th><th>Записано</th><th>Пришло</th><th>Доходимость</th><th>Набор</th><th>ОУ → продажа</th><th>Отказ после ОУ</th><th>В работе</th>
+              </tr></thead>
+              <tbody>
+                <tr v-for="r in byManager" :key="r.name" class="row-click" :class="{'row-active': f.manager===r.name}" @click="f.manager = f.manager===r.name ? null : r.name">
+                  <td class="font-weight-medium">{{ r.name }}</td><td>{{ r.rec }}</td><td>{{ r.came }}</td><td>{{ pct(r.came, r.rec) }}</td>
+                  <td class="font-weight-bold">{{ r.enr }}</td><td>{{ pct(r.enr, r.came) }}</td><td>{{ r.after }}</td><td>{{ r.work }}</td>
+                </tr>
+              </tbody>
+            </v-table>
+            </div>
+          </template>
+        </v-card-text>
+      </v-card>
+
+      <div class="text-caption muted mt-5">
+        Демо-данные: лиды сгенерированы в формате модели «Лид» (CRM → Лиды) и посчитаны по правилам механики, версия 4.
+        Период — по дате открытого урока; «Пришло лидов» — по дате создания в AMOCRM.
+        <template v-if="page==='closed'">Итоги месяца берутся из снимка на дату закрытия; «Актуально сейчас» — из модели «Лид».</template>
+      </div>
+    </v-container>
+  </v-main>
+
+  <v-snackbar v-model="snack" timeout="2500">В примере выгрузка не подключена</v-snackbar>
+</v-app>
+</script>
+
+<script>
+// ---------- Демо-данные в формате модели «Лид» ----------
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261207);
+const pick = (arr) => arr[Math.floor(R() * arr.length)];
+const wpick = (pairs) => { let x = R(), s = 0; for (const [v, w] of pairs) { s += w; if (x <= s) return v; } return pairs[pairs.length - 1][0]; };
+const pad = (n) => String(n).padStart(2, '0');
+const addDays = (iso, d) => { const t = new Date(iso + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); };
+
+const D = {
+  today: '2026-12-07',
+  months: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'],
+  closed: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10'],
+  open: ['2026-12', '2026-11'],
+  courses: [
+    { name: 'DATA ANALYST УЗБ', short: 'DATA АНАЛИТИК УЗБ', teachers: ['Д. Каримов'], days: [5, 19], k: 1.1 },
+    { name: 'DATA ANALYST РУС', short: 'DATA АНАЛИТИК РУС', teachers: ['Л. Ким'], days: [6, 20], k: 0.8 },
+    { name: 'FRONTEND УЗБ', short: 'FRONTEND УЗБ', teachers: ['Ж. Алиев'], days: [3, 17, 27], k: 1.0 },
+    { name: 'PYTHON РУС', short: 'PYTHON РУС', teachers: ['А. Юсупова', 'Б. Турсунов'], days: [4, 12, 26], k: 1.0 },
+    { name: 'ГРАФИЧЕСКИЙ ДИЗАЙН УЗБ', short: 'ГРАФ ДИЗАЙН УЗБ', teachers: ['С. Ахмедова'], days: [10, 24], k: 0.9 },
+    { name: 'SMM РУС', short: 'SMM РУС', teachers: ['Н. Рашидов'], days: [11, 25], k: 0.7 }
+  ],
+  sources: [
+    { name: 'Instagram', w: .42, visit: .62, buy: .30, camps: ['{c} ОУ КОНВЕРСИЯ', '{c} ОХВАТ'] },
+    { name: 'Telegram', w: .24, visit: .68, buy: .33, camps: ['TG ПОСЕВЫ {c}'] },
+    { name: 'Facebook', w: .13, visit: .55, buy: .26, camps: ['FB ЛИДФОРМА {c}'] },
+    { name: 'Сайт', w: .13, visit: .70, buy: .35, camps: ['ОРГАНИКА'] },
+    { name: 'Рекомендация', w: .08, visit: .80, buy: .45, camps: ['без UTM'] }
+  ],
+  managers: ['Абдулазиз', 'Мадина', 'Тимур', 'Севара'],
+  branches: ['Айбек 1', 'Айбек 2', 'Чиланзар'],
+  lossRefuse: [['Не пришёл на ОУ', .55], ['Передумал', .2], ['Не устроило время', .15], ['Дорого', .1]],
+  lossAfter: [['Дорого', .35], ['Выбрал другой центр', .25], ['Не устроило время', .2], ['Передумал', .2]],
+  lossNoOu: [['Не дозвонились', .5], ['Неактуально', .5]],
+  leads: []
+};
+D.teachers = [...new Set(D.courses.flatMap(c => c.teachers))];
+
+let nextId = 28700000;
+function makeLead(o) {
+  const src = wpick(D.sources.map(s => [s, s.w]));
+  const course = o.course || pick(D.courses);
+  return Object.assign({
+    id: nextId += 1 + Math.floor(R() * 40), pipeline: 'Главная Воронка', valid: R() > 0.05,
+    source: src.name, src, campaign: pick(src.camps).replace('{c}', course.short), course: course.name,
+    branch: wpick([['Айбек 1', .45], ['Айбек 2', .3], ['Чиланзар', .25]]), format: R() < .72 ? 'Оффлайн' : 'Онлайн',
+    manager: pick(D.managers), ouDate: null, ouTime: null, teacher: null, visited: false,
+    status: 'Взят в работу', prevStatus: 'Неразобранное', loss: null, fixed: null
+  }, o);
+}
+
+D.months.forEach((m, mi) => {
+  const isClosed = D.closed.includes(m);
+  const season = [0.8, 0.75, 0.9, 1.15, 1.1, 1.05, 1.0][mi];
+  D.courses.forEach(course => {
+    course.days.forEach((day, di) => {
+      const ouDate = m + '-' + pad(day);
+      const happened = ouDate <= D.today;
+      const teacher = course.teachers[di % course.teachers.length];
+      const n = Math.round((7 + R() * 7) * course.k * season);
+      for (let i = 0; i < n; i++) {
+        const L = makeLead({ course: course.name, ouDate, ouTime: '19:30', teacher });
+        L.created = addDays(ouDate, -(1 + Math.floor(R() * 12)));
+        L.prevStatus = 'Приглашен на ОУ'; L.status = 'Приглашен на ОУ';
+        if (happened) {
+          L.visited = R() < L.src.visit;
+          if (L.visited) {
+            const x = R();
+            if (x < L.src.buy) { L.status = 'Набор'; L.prevStatus = 'Думает'; }
+            else if (x < L.src.buy + 0.27) { L.status = 'не реализовано'; L.prevStatus = 'Думает'; L.loss = wpick(D.lossAfter); }
+            else { L.status = 'Думает'; }
+          } else if (R() < 0.6) { L.status = 'не реализовано'; L.loss = wpick(D.lossRefuse); }
+        }
+        // снимок на дату закрытия: часть продаж пришла уже после закрытия
+        if (isClosed) {
+          L.fixed = { status: L.status, visited: L.visited, manager: L.manager };
+          if (L.status === 'Набор' && R() < 0.09) L.fixed.status = 'Думает';
+        }
+        D.leads.push(L);
+      }
+    });
+  });
+  // лиды без записи на ОУ (для «Пришло лидов» и «Купили без ОУ»)
+  const extra = Math.round(210 * season);
+  for (let i = 0; i < extra; i++) {
+    const day = 1 + Math.floor(R() * 28);
+    const created = m + '-' + pad(day);
+    if (created > D.today) continue;
+    const L = makeLead({ created });
+    const x = R();
+    if (x < 0.035) { L.status = 'Набор'; L.prevStatus = 'Взят в работу'; }
+    else if (x < 0.7) { L.status = 'не реализовано'; L.loss = wpick(D.lossNoOu); }
+    if (isClosed) L.fixed = { status: L.status, visited: false, manager: L.manager };
+    D.leads.push(L);
+  }
+});
+
+const MONTHS_RU = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const monthTitle = (m) => MONTHS_RU[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const nextMonth = (m) => { let y = +m.slice(0, 4), mo = +m.slice(5) + 1; if (mo > 12) { mo = 1; y++; } return y + '-' + pad(mo); };
+const closeDate = (m) => { const n = nextMonth(m); return '15.' + n.slice(5) + '.' + n.slice(0, 4); };
+
+// ---------- Расчёт показателей по правилам механики ----------
+function stateOf(L, mode) { return mode === 'fixed' && L.fixed ? L.fixed : L; }
+function compute(month, f, mode, leadsSet) {
+  const base = (leadsSet || D.leads).filter(L => L.valid && L.pipeline === 'Главная Воронка'
+    && (!f.course || L.course === f.course) && (!f.source || L.source === f.source)
+    && (!f.branch || L.branch === f.branch) && (!f.format || L.format === f.format)
+    && (!f.manager || stateOf(L, mode).manager === f.manager));
+  const r = { leads: 0, rec: 0, came: 0, enr: 0, nsRefuse: 0, nsWork: 0, after: 0, work: 0, noOu: 0, loss: {} };
+  for (const L of base) {
+    const s = stateOf(L, mode);
+    if (L.created && L.created.slice(0, 7) === month) {
+      r.leads++;
+      if (s.status === 'Набор' && !s.visited && !L.ouDate) r.noOu++;
+    }
+    if (!L.ouDate || L.ouDate.slice(0, 7) !== month) continue;
+    if (f.teacher && L.teacher !== f.teacher) continue;
+    r.rec++;
+    if (s.status === 'не реализовано' && L.loss) r.loss[L.loss] = (r.loss[L.loss] || 0) + 1;
+    if (s.visited) {
+      r.came++;
+      if (s.status === 'Набор') r.enr++;
+      else if (s.status === 'не реализовано') r.after++;
+      else r.work++;
+    } else if (s.status === 'не реализовано') r.nsRefuse++;
+    else r.nsWork++;
+  }
+  return r;
+}
+
+// ---------- График ECharts как компонент ----------
+const EChart = {
+  props: { option: Object, height: { type: String, default: '300px' } },
+  template: '<div ref="el" :style="{ width: \'100%\', height: height }"></div>',
+  mounted() {
+    this.chart = echarts.init(this.$refs.el, null, { renderer: 'canvas' });
+    this.chart.setOption(this.option, true);
+    this.onResize = () => this.chart && this.chart.resize();
+    window.addEventListener('resize', this.onResize);
+  },
+  watch: { option: { deep: true, handler(v) { this.chart && this.chart.setOption(v, true); } } },
+  beforeUnmount() { window.removeEventListener('resize', this.onResize); this.chart && this.chart.dispose(); }
+};
+
+const C = { blue: '#1E5AA8', blue2: '#5B8FD6', blue3: '#A9C6EC', orange: '#F57C00', red: '#C62828', grey: '#90A4AE', green: '#2E7D32' };
+const axisText = { color: 'rgba(0,0,0,.6)', fontFamily: 'Roboto' };
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+
+const app = Vue.createApp({
+  template: '#app-tpl',
+  components: { EChart },
+  data() {
+    return {
+      D, page: 'live', cut: 'course', snack: false,
+      liveMonth: '2026-11', closedMonth: '2026-10',
+      f: { course: null, source: null, manager: null, teacher: null, branch: null, format: null },
+      openSources: {}
+    };
+  },
+  computed: {
+    openMonthItems() { return D.open.map(m => ({ title: monthTitle(m) + ' · открыт', value: m })); },
+    closedMonthItems() { return D.closed.slice().reverse().map(m => ({ title: monthTitle(m) + ' · закрыт', value: m })); },
+    month() { return this.page === 'live' ? this.liveMonth : this.closedMonth; },
+    mode() { return this.page === 'live' ? 'actual' : 'fixed'; },
+    cur() { return compute(this.month, this.f, this.mode); },
+    actual() { return compute(this.month, this.f, 'actual'); },
+    activeFilters() { const o = {}; for (const k in this.f) if (this.f[k]) o[k] = this.f[k]; return o; },
+    kpis() {
+      const c = this.cur, a = this.actual;
+      return [
+        { label: 'Пришло лидов', icon: 'mdi-account-multiple-plus-outline', value: c.leads, note: 'по дате создания в AMOCRM', actual: a.leads, delta: a.leads - c.leads },
+        { label: 'Записано на ОУ', icon: 'mdi-calendar-check-outline', value: c.rec, note: 'по дате открытого урока', actual: a.rec, delta: a.rec - c.rec },
+        { label: 'Пришло на ОУ', icon: 'mdi-account-check-outline', value: c.came, note: 'доходимость ' + pct(c.came, c.rec), actual: a.came, delta: a.came - c.came },
+        { label: 'Записались на курс', icon: 'mdi-school-outline', value: c.enr, note: 'ОУ → продажа ' + pct(c.enr, c.came) + ' · сквозная ' + pct(c.enr, c.rec), actual: a.enr + ' · ' + pct(a.enr, a.came), delta: a.enr - c.enr }
+      ];
+    },
+    extras() {
+      const c = this.cur;
+      return [
+        { label: 'Не пришли · отказ', value: c.nsRefuse }, { label: 'Не пришли · в работе', value: c.nsWork },
+        { label: 'Отказ после ОУ', value: c.after }, { label: 'В работе после ОУ', value: c.work },
+        { label: 'Купили без ОУ', value: c.noOu }
+      ];
+    },
+    funnelOpt() {
+      const c = this.cur;
+      return {
+        tooltip: { trigger: 'item', formatter: p => p.name + ': <b>' + p.value + '</b>' },
+        series: [{
+          type: 'funnel', sort: 'none', left: '8%', width: '84%', top: 10, bottom: 10, gap: 4, minSize: '28%',
+          label: { show: true, position: 'inside', color: '#fff', fontFamily: 'Roboto', fontSize: 14, formatter: p => p.name + '  ' + p.value },
+          itemStyle: { borderWidth: 0 },
+          data: [
+            { name: 'Записано на ОУ', value: c.rec, itemStyle: { color: C.blue } },
+            { name: 'Пришло на ОУ', value: c.came, itemStyle: { color: C.blue2 } },
+            { name: 'Записались на курс', value: c.enr, itemStyle: { color: C.orange } }
+          ]
+        }]
+      };
+    },
+    lossOpt() {
+      const entries = Object.entries(this.cur.loss).sort((a, b) => a[1] - b[1]);
+      return {
+        grid: { left: 150, right: 40, top: 10, bottom: 30 },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        xAxis: { type: 'value', axisLabel: axisText, splitLine: { lineStyle: { color: '#EEF1F5' } } },
+        yAxis: { type: 'category', data: entries.map(e => e[0]), axisLabel: axisText, axisTick: { show: false } },
+        series: [{ type: 'bar', data: entries.map(e => ({ value: e[1], itemStyle: { color: e[0] === 'Не пришёл на ОУ' ? C.orange : C.blue2, borderRadius: [0, 4, 4, 0] } })), barMaxWidth: 26, label: { show: true, position: 'right', fontFamily: 'Roboto' } }]
+      };
+    },
+    trendOpt() {
+      const ms = D.closed;
+      const rows = ms.map(m => compute(m, this.f, 'fixed'));
+      return {
+        legend: { bottom: 0, textStyle: axisText },
+        tooltip: { trigger: 'axis' },
+        grid: { left: 40, right: 44, top: 20, bottom: 50 },
+        xAxis: { type: 'category', data: ms.map(m => MONTHS_RU[+m.slice(5) - 1].slice(0, 3)), axisLabel: axisText },
+        yAxis: [{ type: 'value', axisLabel: axisText, splitLine: { lineStyle: { color: '#EEF1F5' } } },
+                { type: 'value', axisLabel: Object.assign({ formatter: '{value}%' }, axisText), splitLine: { show: false }, max: 60 }],
+        series: [
+          { name: 'Записано', type: 'bar', data: rows.map(r => r.rec), itemStyle: { color: C.blue }, barGap: '10%' },
+          { name: 'Пришло', type: 'bar', data: rows.map(r => r.came), itemStyle: { color: C.blue3 } },
+          { name: 'Набор', type: 'bar', data: rows.map(r => r.enr), itemStyle: { color: C.orange } },
+          { name: 'ОУ → продажа, %', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 7, data: rows.map(r => r.came ? Math.round(r.enr / r.came * 100) : 0), itemStyle: { color: C.green } }
+        ]
+      };
+    },
+    byCourse() {
+      return D.courses.filter(c => !this.f.course || c.name === this.f.course).map(c => {
+        const r = compute(this.month, Object.assign({}, this.f, { course: c.name }), this.mode);
+        const lessons = new Set(D.leads.filter(L => L.course === c.name && L.ouDate && L.ouDate.slice(0, 7) === this.month && (!this.f.teacher || L.teacher === this.f.teacher)).map(L => L.ouDate)).size;
+        return { name: c.name, teacher: c.teachers.join(', '), lessons, rec: r.rec, came: r.came, enr: r.enr };
+      });
+    },
+    courseOpt() {
+      const rows = this.byCourse;
+      return {
+        legend: { top: 0, textStyle: axisText },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        grid: { left: 40, right: 44, top: 36, bottom: 60 },
+        xAxis: { type: 'category', data: rows.map(r => r.name), axisLabel: Object.assign({ interval: 0, width: 110, overflow: 'break' }, axisText) },
+        yAxis: [{ type: 'value', axisLabel: axisText, splitLine: { lineStyle: { color: '#EEF1F5' } } },
+                { type: 'value', axisLabel: Object.assign({ formatter: '{value}%' }, axisText), splitLine: { show: false }, max: 100 }],
+        series: [
+          { name: 'Записано', type: 'bar', data: rows.map(r => r.rec), itemStyle: { color: C.blue, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Пришло', type: 'bar', data: rows.map(r => r.came), itemStyle: { color: C.blue3, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Набор', type: 'bar', data: rows.map(r => r.enr), itemStyle: { color: C.orange, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Доходимость, %', type: 'line', yAxisIndex: 1, symbolSize: 7, data: rows.map(r => r.rec ? Math.round(r.came / r.rec * 100) : 0), itemStyle: { color: C.green } }
+        ]
+      };
+    },
+    bySource() {
+      return D.sources.filter(s => !this.f.source || s.name === this.f.source).map(s => {
+        const f2 = Object.assign({}, this.f, { source: s.name });
+        const r = compute(this.month, f2, this.mode);
+        const camps = [...new Set(D.leads.filter(L => L.source === s.name).map(L => L.campaign))].sort();
+        const campaigns = camps.map(cn => {
+          const cr = compute(this.month, f2, this.mode, D.leads.filter(L => L.campaign === cn && L.source === s.name));
+          return { name: cn, leads: cr.leads, rec: cr.rec, came: cr.came, enr: cr.enr };
+        }).filter(c => c.leads || c.rec).sort((a, b) => b.rec - a.rec);
+        return { name: s.name, leads: r.leads, rec: r.rec, came: r.came, enr: r.enr, campaigns };
+      }).sort((a, b) => b.leads - a.leads);
+    },
+    sourceOpt() {
+      const rows = this.bySource;
+      return {
+        legend: { top: 0, textStyle: axisText },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        grid: { left: 44, right: 44, top: 36, bottom: 30 },
+        xAxis: { type: 'category', data: rows.map(r => r.name), axisLabel: axisText },
+        yAxis: [{ type: 'value', axisLabel: axisText, splitLine: { lineStyle: { color: '#EEF1F5' } } },
+                { type: 'value', axisLabel: Object.assign({ formatter: '{value}%' }, axisText), splitLine: { show: false }, max: 50 }],
+        series: [
+          { name: 'Лидов', type: 'bar', data: rows.map(r => r.leads), itemStyle: { color: C.blue3, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Записано на ОУ', type: 'bar', data: rows.map(r => r.rec), itemStyle: { color: C.blue, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Набор', type: 'bar', data: rows.map(r => r.enr), itemStyle: { color: C.orange, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Сквозная, %', type: 'line', yAxisIndex: 1, symbolSize: 7, data: rows.map(r => r.rec ? Math.round(r.enr / r.rec * 100) : 0), itemStyle: { color: C.green } }
+        ]
+      };
+    },
+    byManager() {
+      return D.managers.filter(m => !this.f.manager || m === this.f.manager).map(m => {
+        const r = compute(this.month, Object.assign({}, this.f, { manager: m }), this.mode);
+        return { name: m, rec: r.rec, came: r.came, enr: r.enr, after: r.after, work: r.work };
+      }).sort((a, b) => b.enr - a.enr);
+    },
+    managerOpt() {
+      const rows = this.byManager;
+      return {
+        legend: { top: 0, textStyle: axisText },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        grid: { left: 44, right: 44, top: 36, bottom: 30 },
+        xAxis: { type: 'category', data: rows.map(r => r.name), axisLabel: axisText },
+        yAxis: [{ type: 'value', axisLabel: axisText, splitLine: { lineStyle: { color: '#EEF1F5' } } },
+                { type: 'value', axisLabel: Object.assign({ formatter: '{value}%' }, axisText), splitLine: { show: false }, max: 100 }],
+        series: [
+          { name: 'Записано', type: 'bar', data: rows.map(r => r.rec), itemStyle: { color: C.blue, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Пришло', type: 'bar', data: rows.map(r => r.came), itemStyle: { color: C.blue3, borderRadius: [3, 3, 0, 0] } },
+          { name: 'Набор', type: 'bar', data: rows.map(r => r.enr), itemStyle: { color: C.orange, borderRadius: [3, 3, 0, 0] } },
+          { name: 'ОУ → продажа, %', type: 'line', yAxisIndex: 1, symbolSize: 7, data: rows.map(r => r.came ? Math.round(r.enr / r.came * 100) : 0), itemStyle: { color: C.green } }
+        ]
+      };
+    }
+  },
+  methods: {
+    pct, closeDate,
+    sum(rows, k) { return rows.reduce((s, r) => s + r[k], 0); },
+    toggleSource(n) { this.openSources = Object.assign({}, this.openSources, { [n]: !this.openSources[n] }); }
+  }
+});
+
+app.use(Vuetify.createVuetify({
+  theme: { defaultTheme: 'proweb', themes: { proweb: { dark: false, colors: { primary: '#1E5AA8', secondary: '#F57C00', success: '#2E7D32', background: '#F3F5F8' } } } },
+  defaults: { VCard: { elevation: 1 } }
+}));
+app.mount('#app');
+</script>
+</body>
+</html>
