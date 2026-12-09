@@ -149,10 +149,9 @@
           </v-row>
           <v-expand-transition>
             <v-row dense v-if="more" class="mt-1">
-              <v-col cols="12" sm="6" lg="3"><v-autocomplete v-model="f.cabinet" :items="D.cabinets" label="Рекламный кабинет" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-briefcase-outline"></v-autocomplete></v-col>
-              <v-col cols="12" sm="6" lg="3"><v-autocomplete v-model="f.teacher" :items="D.teachers" label="Преподаватель" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-human-male-board"></v-autocomplete></v-col>
-              <v-col cols="12" sm="6" lg="3"><v-select v-model="f.branch" :items="D.branches" label="Филиал" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-map-marker-outline"></v-select></v-col>
-              <v-col cols="12" sm="6" lg="3"><v-select v-model="f.format" :items="['Оффлайн','Онлайн']" label="Формат обучения" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-laptop"></v-select></v-col>
+              <v-col cols="12" sm="6" lg="4"><v-autocomplete v-model="f.cabinet" :items="D.cabinets" label="Рекламный кабинет" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-briefcase-outline"></v-autocomplete></v-col>
+              <v-col cols="12" sm="6" lg="4"><v-select v-model="f.branch" :items="D.branches" label="Филиал" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-map-marker-outline"></v-select></v-col>
+              <v-col cols="12" sm="6" lg="4"><v-select v-model="f.format" :items="['Оффлайн','Онлайн']" label="Формат обучения" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-laptop"></v-select></v-col>
             </v-row>
           </v-expand-transition>
           <div class="d-flex flex-wrap align-center ga-2 mt-4">
@@ -237,6 +236,29 @@
         </v-col>
       </v-row>
 
+      <!-- ДОЖИМ -->
+      <v-card class="m3-card-white mt-4" flat>
+        <v-card-text class="pa-6">
+          <div class="headline" style="font-size:22px">Дожим</div>
+          <div class="text-body-2 muted mb-4">по пришедшим на ОУ · флажок «Был в дожиме» · доля дожима {{ pct(cur.dz, cur.came) }} · конверсия дожима {{ pct(cur.dzEnr, cur.dz) }}</div>
+          <v-row>
+            <v-col cols="12" lg="4">
+              <v-row dense>
+                <v-col v-for="x in dzStats" :key="x.label" cols="6">
+                  <div class="stat" style="background:var(--sc-low)">
+                    <div class="text-caption muted">{{ x.label }}</div>
+                    <div class="headline" style="font-size:24px">{{ x.value }}</div>
+                    <div class="text-caption muted" v-if="x.note">{{ x.note }}</div>
+                  </div>
+                </v-col>
+              </v-row>
+            </v-col>
+            <v-col cols="12" sm="6" lg="4"><div class="label mb-1">Продажи: с дожимом и без</div><e-chart :option="dzSalesOpt" height="260px"></e-chart></v-col>
+            <v-col cols="12" sm="6" lg="4"><div class="label mb-1">Причины отказа после дожима</div><e-chart :option="dzLossOpt" height="260px"></e-chart></v-col>
+          </v-row>
+        </v-card-text>
+      </v-card>
+
       <!-- РАЗРЕЗЫ -->
       <v-card class="m3-card mt-4" flat>
         <v-card-text class="pa-6">
@@ -269,7 +291,7 @@
                 <div class="d-flex align-center justify-space-between mb-1">
                   <div>
                     <div class="headline" style="font-size:18px">Рейтинг · {{ metricTitle }}</div>
-                    <div class="text-caption muted">{{ isPctMetric ? 'только группы с записью на ОУ от 5 (квал % — от 10 лидов)' : 'нажмите на столбец, чтобы отфильтровать дашборд' }}</div>
+                    <div class="text-caption muted">{{ isPctMetric ? 'только группы с записью на ОУ от 5 (квал % — от 10 лидов, конверсия дожима — от 3 дожатых)' : 'нажмите на столбец, чтобы отфильтровать дашборд' }}</div>
                   </div>
                   <v-btn-toggle v-model="rankMode" mandatory rounded="pill" density="compact" variant="tonal" color="primary">
                     <v-btn value="top">Топ-10</v-btn><v-btn value="all">Все {{ cutRows.length }}</v-btn>
@@ -287,8 +309,50 @@
             </v-col>
           </v-row>
 
+          <div v-if="cut==='manager'" class="stat pa-5 mt-4" style="border-radius:24px">
+            <div class="headline" style="font-size:18px">Результат по каждому менеджеру</div>
+            <div class="text-caption muted mb-1">из записанных на ОУ: куда пришёл каждый лид · сортировка по числу записанных</div>
+            <e-chart :option="managerStackOpt" height="460px" @chart-click="p => selectGroup(p.name)"></e-chart>
+          </div>
+
           <div class="stat pa-5 mt-4" style="border-radius:24px">
             <data-table :key="cut + campLevel" :rows="tableRows" :cols="tableCols" :search-label="searchLabel" :active="activeGroup" @select="selectGroup"></data-table>
+          </div>
+        </v-card-text>
+      </v-card>
+
+      <!-- ПРИЧИНЫ НЕ РЕАЛИЗОВАНО ПО КУРСАМ -->
+      <v-card class="m3-card mt-4" flat>
+        <v-card-text class="pa-6">
+          <div class="d-flex flex-wrap align-center justify-space-between ga-4 mb-2">
+            <div>
+              <div class="headline" style="font-size:26px">Причины «не реализовано» по курсам</div>
+              <div class="text-body-2 muted">{{ lossGroupHint }}</div>
+            </div>
+            <v-btn-toggle v-model="lossGroup" mandatory rounded="pill" color="primary" variant="outlined" divided class="seg">
+              <v-btn value="noOu" prepend-icon="mdi-calendar-remove-outline">Не записаны на ОУ</v-btn>
+              <v-btn value="rec" prepend-icon="mdi-calendar-check-outline">Записаны на ОУ</v-btn>
+            </v-btn-toggle>
+          </div>
+          <div class="d-flex flex-wrap align-center ga-3 mb-4">
+            <template v-if="lossGroup!=='noOu'">
+              <v-btn-toggle v-model="lossRecPart" mandatory rounded="pill" density="compact" color="secondary" variant="tonal">
+                <v-btn value="rec">Все записанные</v-btn><v-btn value="recNot">Не пришли</v-btn><v-btn value="recCame">Пришли (отказ после ОУ)</v-btn>
+              </v-btn-toggle>
+              <v-divider vertical class="mx-1"></v-divider>
+            </template>
+            <span class="label">Значения</span>
+            <v-btn-toggle v-model="lossView" mandatory rounded="pill" density="compact" color="primary" variant="tonal">
+              <v-btn value="count">Количество</v-btn><v-btn value="share">Доля внутри курса</v-btn>
+            </v-btn-toggle>
+            <v-spacer></v-spacer>
+            <span class="text-body-2 muted">Всего отказов: <b>{{ lossTotal }}</b></span>
+          </div>
+          <div class="stat pa-4" style="border-radius:24px">
+            <e-chart :option="lossHeatOpt" :height="lossHeatHeight" @chart-click="p => p.data && selectCourse(lossHeat.courses[p.data[1]])"></e-chart>
+          </div>
+          <div class="stat pa-5 mt-4" style="border-radius:24px">
+            <data-table :key="'loss' + lossKey" :rows="lossRows" :cols="lossCols" search-label="курс" default-sort="total" :active="f.course" @select="selectCourse"></data-table>
           </div>
         </v-card-text>
       </v-card>
@@ -362,7 +426,6 @@ Object.entries(SRC_GROUPS).forEach(([g, o]) => o.list.forEach((name, i) => srcOr
 const GM = { ig: 3, tg: 2, site: 1.4, fb: 1, gg: 1, call: 1, ref: 1, off: 0.8, tt: 0.6, etc: 0.5 };
 srcOrder.sort((a, b) => a.base - b.base || GM[b.group] - GM[a.group]);
 D.sources = srcOrder.map(s => Object.assign(s, { w: GM[s.group] / Math.pow(++rank, 0.95) }));
-D.teachers = [...new Set(D.courses.flatMap(c => c.teachers))];
 D.lossAll = [...new Set([].concat(D.lossRefuse, D.lossAfter, D.lossNoOu).map(x => x[0]))].sort((a, b) => a.localeCompare(b, 'ru'));
 D.cabinets = ['Meta · PROWEB Main', 'Meta · PROWEB UZ', 'Meta · PROWEB RU', 'Telegram Ads · PROWEB', 'Google Ads · PROWEB', 'TikTok Ads · PROWEB', 'Без рекламного кабинета'];
 const mgrK = {}; D.managers.forEach(m => mgrK[m] = 0.8 + R() * 0.4);
@@ -389,7 +452,7 @@ function makeLead(o) {
     id: nextId += 1 + Math.floor(R() * 30), pipeline: 'Главная Воронка', valid: R() > 0.05,
     source: src.name, src, cabinet, campaign, course: course.name, manager,
     branch: wpick([['Айбек 1', .45], ['Айбек 2', .3], ['Чиланзар', .25]]), format: R() < .72 ? 'Оффлайн' : 'Онлайн',
-    ouDate: null, ouTime: null, teacher: null, visited: false, status: 'Взят в работу', prevStatus: 'Неразобранное', loss: null, fixed: null
+    ouDate: null, ouTime: null, teacher: null, visited: false, wasDozhim: false, status: 'Взят в работу', prevStatus: 'Неразобранное', loss: null, fixed: null
   }, o);
 }
 D.months.forEach((m, mi) => {
@@ -411,12 +474,16 @@ D.months.forEach((m, mi) => {
           L.visited = R() < L.src.visit * k;
           if (L.visited) {
             const x = R();
-            if (x < L.src.buy * k) { L.status = 'Набор'; L.prevStatus = 'Думает'; }
-            else if (x < L.src.buy * k + 0.27) { L.status = 'не реализовано'; L.prevStatus = 'Думает'; L.loss = wpick(D.lossAfter); }
+            if (x < L.src.buy * k) { L.status = 'Набор'; L.wasDozhim = R() < 0.5; L.prevStatus = L.wasDozhim ? 'Дожим' : 'Думает'; }
+            else if (x < L.src.buy * k + 0.27) { L.status = 'не реализовано'; L.wasDozhim = R() < 0.6; L.prevStatus = L.wasDozhim ? 'Дожим' : 'Думает'; L.loss = wpick(D.lossAfter); }
+            else if (R() < 0.5) { L.status = 'Дожим'; L.prevStatus = 'Думает'; L.wasDozhim = true; }
             else L.status = 'Думает';
           } else if (R() < 0.6) { L.status = 'не реализовано'; L.loss = wpick(D.lossRefuse); }
         }
-        if (isClosed) { L.fixed = { status: L.status, visited: L.visited, manager: L.manager }; if (L.status === 'Набор' && R() < 0.09) L.fixed.status = 'Думает'; }
+        if (isClosed) {
+          L.fixed = { status: L.status, visited: L.visited, manager: L.manager, wasDozhim: L.wasDozhim };
+          if (L.status === 'Набор' && R() < 0.09) { L.fixed.status = 'Дожим'; L.wasDozhim = L.fixed.wasDozhim = true; }
+        }
         D.leads.push(L);
       }
     });
@@ -429,7 +496,7 @@ D.months.forEach((m, mi) => {
     const x = R();
     if (x < 0.035) { L.status = 'Набор'; L.prevStatus = 'Взят в работу'; }
     else if (x < 0.7) { L.status = 'не реализовано'; L.loss = wpick(D.lossNoOu); }
-    if (isClosed) L.fixed = { status: L.status, visited: false, manager: L.manager };
+    if (isClosed) L.fixed = { status: L.status, visited: false, manager: L.manager, wasDozhim: false };
     D.leads.push(L);
   }
 });
@@ -443,11 +510,13 @@ const nextMonth = (m) => { let y = +m.slice(0, 4), mo = +m.slice(5) + 1; if (mo 
 const closeDate = (m) => { const n = nextMonth(m); return '15.' + n.slice(5) + '.' + n.slice(0, 4); };
 
 // ======================= РАСЧЁТ ПО ПРАВИЛАМ МЕХАНИКИ =======================
-const newR = () => ({ leads: 0, nonQual: 0, rec: 0, came: 0, enr: 0, nsRefuse: 0, nsWork: 0, after: 0, work: 0, noOu: 0, lessons: new Set() });
+const newR = () => ({ leads: 0, nonQual: 0, rec: 0, came: 0, enr: 0, nsRefuse: 0, nsWork: 0, after: 0, work: 0, noOu: 0, dz: 0, dzEnr: 0, dzRefuse: 0, dzNow: 0, lossNoOu: 0, lossRec: 0, lessons: new Set() });
 const CUTS = ['course', 'source', 'cabinet', 'campaign', 'manager'];
 function analyze(month, f, mode) {
   const nq = new Set(f.nq || []);
-  const T = newR(), G = { course: {}, source: {}, cabinet: {}, campaign: {}, manager: {} }, loss = {}, nqR = {};
+  const T = newR(), G = { course: {}, source: {}, cabinet: {}, campaign: {}, manager: {} }, loss = {}, nqR = {}, dzLoss = {};
+  const LC = { noOu: {}, rec: {}, recNot: {}, recCame: {} };
+  const addLC = (grp, c, r) => { const o = LC[grp][c] || (LC[grp][c] = {}); o[r] = (o[r] || 0) + 1; };
   for (const L of D.leads) {
     if (!L.valid || L.pipeline !== 'Главная Воронка') continue;
     const s = mode === 'fixed' && L.fixed ? L.fixed : L;
@@ -455,30 +524,45 @@ function analyze(month, f, mode) {
       || (f.cabinet && L.cabinet !== f.cabinet) || (f.branch && L.branch !== f.branch) || (f.format && L.format !== f.format)
       || (f.manager && s.manager !== f.manager)) continue;
     const inLead = L.created && L.created.slice(0, 7) === month;
-    const inRec = L.ouDate && L.ouDate.slice(0, 7) === month && (!f.teacher || L.teacher === f.teacher);
+    const inRec = L.ouDate && L.ouDate.slice(0, 7) === month;
     if (!inLead && !inRec) continue;
     const keys = { course: L.course, source: L.source, cabinet: L.cabinet, campaign: L.campaign, manager: s.manager };
     const targets = [T];
     for (const c of CUTS) targets.push(G[c][keys[c]] || (G[c][keys[c]] = newR()));
     const isNq = s.status === 'не реализовано' && nq.has(L.loss);
     for (const t of targets) {
-      if (inLead) { t.leads++; if (isNq) t.nonQual++; if (s.status === 'Набор' && !s.visited && !L.ouDate) t.noOu++; }
+      if (inLead) {
+        t.leads++; if (isNq) t.nonQual++; if (s.status === 'Набор' && !s.visited && !L.ouDate) t.noOu++;
+        if (!L.ouDate && s.status === 'не реализовано') t.lossNoOu++;
+      }
       if (inRec) {
         t.rec++; t.lessons.add(L.ouDate + ' ' + L.ouTime);
-        if (s.visited) { t.came++; if (s.status === 'Набор') t.enr++; else if (s.status === 'не реализовано') t.after++; else t.work++; }
+        if (s.status === 'не реализовано') t.lossRec++;
+        if (s.visited) {
+          t.came++;
+          if (s.status === 'Набор') t.enr++; else if (s.status === 'не реализовано') t.after++; else { t.work++; if (s.status === 'Дожим') t.dzNow++; }
+          if (s.wasDozhim) { t.dz++; if (s.status === 'Набор') t.dzEnr++; else if (s.status === 'не реализовано') t.dzRefuse++; }
+        }
         else if (s.status === 'не реализовано') t.nsRefuse++; else t.nsWork++;
       }
     }
     if (inLead && isNq) nqR[L.loss] = (nqR[L.loss] || 0) + 1;
-    if (inRec && s.status === 'не реализовано' && L.loss) loss[L.loss] = (loss[L.loss] || 0) + 1;
+    if (inRec && s.status === 'не реализовано' && L.loss) {
+      loss[L.loss] = (loss[L.loss] || 0) + 1;
+      addLC('rec', L.course, L.loss); addLC(s.visited ? 'recCame' : 'recNot', L.course, L.loss);
+      if (s.visited && s.wasDozhim) dzLoss[L.loss] = (dzLoss[L.loss] || 0) + 1;
+    }
+    if (inLead && !L.ouDate && s.status === 'не реализовано' && L.loss) addLC('noOu', L.course, L.loss);
   }
-  T.loss = loss; T.nqReasons = nqR; T.groups = G;
+  T.loss = loss; T.nqReasons = nqR; T.groups = G; T.lossByCourse = LC; T.dzLoss = dzLoss;
   return T;
 }
 const ratio = (a, b) => b ? a / b : null;
 function toRow(name, r) {
   return { name, leads: r.leads, qual: r.leads - r.nonQual, qualPct: ratio(r.leads - r.nonQual, r.leads), rec: r.rec, came: r.came, enr: r.enr,
-    att: ratio(r.came, r.rec), conv: ratio(r.enr, r.came), thr: ratio(r.enr, r.rec), after: r.after, work: r.work, lessons: r.lessons.size };
+    att: ratio(r.came, r.rec), conv: ratio(r.enr, r.came), thr: ratio(r.enr, r.rec), after: r.after, work: r.work, lessons: r.lessons.size,
+    dz: r.dz, dzEnr: r.dzEnr, dzRefuse: r.dzRefuse, dzNow: r.dzNow, enrNoDz: r.enr - r.dzEnr, dzShare: ratio(r.dz, r.came), dzConv: ratio(r.dzEnr, r.dz),
+    nsRefuse: r.nsRefuse, nsWork: r.nsWork, noOu: r.noOu, lossNoOu: r.lossNoOu, lossRec: r.lossRec };
 }
 
 // ======================= КОМПОНЕНТЫ =======================
@@ -500,9 +584,9 @@ const EChart = {
 const fmtPct = (v) => v == null ? '—' : Math.round(v * 100) + '%';
 const DataTable = {
   template: '#tbl-tpl',
-  props: { rows: Array, cols: Array, searchLabel: String, active: String },
+  props: { rows: Array, cols: Array, searchLabel: String, active: String, defaultSort: { type: String, default: 'rec' } },
   emits: ['select'],
-  data() { return { q: '', sortKey: 'rec', sortDir: -1, page: 1, perPage: 10, open: {} }; },
+  data() { return { q: '', sortKey: this.defaultSort, sortDir: -1, page: 1, perPage: 10, open: {} }; },
   computed: {
     filtered() { const q = (this.q || '').toLowerCase(); return this.rows.filter(r => !q || r.name.toLowerCase().includes(q)); },
     sorted() {
@@ -526,7 +610,7 @@ const DataTable = {
 
 // ======================= ПРИЛОЖЕНИЕ =======================
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
-const PCT_METRICS = ['att', 'conv', 'thr', 'qualPct'];
+const PCT_METRICS = ['att', 'conv', 'thr', 'qualPct', 'dzShare', 'dzConv'];
 function loadNonQual() { try { const v = JSON.parse(localStorage.getItem('proweb_nonqual')); if (Array.isArray(v)) return v; } catch (e) {} return D.nonQualDefault.slice(); }
 
 const app = Vue.createApp({
@@ -534,9 +618,9 @@ const app = Vue.createApp({
   components: { EChart, DataTable },
   data() {
     return {
-      D, page: 'live', cut: 'course', campLevel: 'cabinet', metric: 'rec', rankMode: 'top', more: false, snack: false,
+      D, page: 'live', cut: 'course', campLevel: 'cabinet', metric: 'rec', rankMode: 'top', more: false, snack: false, lossGroup: 'noOu', lossRecPart: 'rec', lossView: 'count',
       liveMonth: '2026-11', closedMonth: '2026-10', nonQual: loadNonQual(),
-      f: { course: null, source: null, campaign: null, manager: null, cabinet: null, teacher: null, branch: null, format: null }
+      f: { course: null, source: null, campaign: null, manager: null, cabinet: null, branch: null, format: null }
     };
   },
   computed: {
@@ -565,9 +649,10 @@ const app = Vue.createApp({
     },
     // ---------- разрезы ----------
     metricItems() {
-      const all = [{ value: 'rec', title: 'Записано' }, { value: 'came', title: 'Пришло' }, { value: 'enr', title: 'Набор' },
-        { value: 'att', title: 'Доходимость' }, { value: 'conv', title: 'ОУ → продажа' }, { value: 'thr', title: 'Сквозная' }, { value: 'leads', title: 'Лидов' }, { value: 'qualPct', title: 'Квал %' }];
-      return this.cut === 'course' || this.cut === 'manager' ? all.filter(m => m.value !== 'qualPct' && m.value !== 'leads') : all;
+      const all = [{ value: 'leads', title: 'Лидов' }, { value: 'qual', title: 'Квал' }, { value: 'qualPct', title: 'Квал %' }, { value: 'rec', title: 'Записано' }, { value: 'came', title: 'Пришло' },
+        { value: 'enr', title: 'Набор' }, { value: 'att', title: 'Доходимость' }, { value: 'conv', title: 'ОУ → продажа' }, { value: 'thr', title: 'Сквозная' },
+        { value: 'dz', title: 'Дошли до дожима' }, { value: 'dzConv', title: 'Конверсия дожима' }];
+      return all;
     },
     metricTitle() { const m = this.metricItems.find(x => x.value === this.metric); return m ? m.title : ''; },
     isPctMetric() { return PCT_METRICS.includes(this.metric); },
@@ -576,7 +661,6 @@ const app = Vue.createApp({
       const g = this.cur.groups[this.cutKey];
       return Object.keys(g).map(n => {
         const row = toRow(n, g[n]);
-        if (this.cutKey === 'course') row.teacher = (D.courses.find(c => c.name === n) || { teachers: [] }).teachers.join(', ');
         if (this.cutKey === 'campaign') row.cabinet = D.campaignCabinet[n];
         return row;
       }).filter(r => r.rec || r.leads);
@@ -589,7 +673,16 @@ const app = Vue.createApp({
       }));
     },
     tableCols() {
-      const base = { course: [{ key: 'name', label: 'Курс' }, { key: 'teacher', label: 'Преподаватель' }, { key: 'lessons', label: 'ОУ' }],
+      if (this.cutKey === 'course') return [{ key: 'name', label: 'Курс' }, { key: 'lessons', label: 'ОУ' }, { key: 'leads', label: 'Пришло лидов' }, { key: 'qual', label: 'Квал' },
+        { key: 'qualPct', label: 'Квал %', type: 'bar' }, { key: 'rec', label: 'Записано' }, { key: 'came', label: 'Пришло на ОУ' }, { key: 'att', label: 'Доходимость', type: 'bar' },
+        { key: 'enr', label: 'Набор', bold: true }, { key: 'conv', label: 'ОУ → продажа', type: 'bar' }, { key: 'thr', label: 'Сквозная', type: 'pct' },
+        { key: 'dz', label: 'Дошли до дожима' }, { key: 'dzConv', label: 'Конв. дожима', type: 'pct' }];
+      if (this.cutKey === 'manager') return [{ key: 'name', label: 'Ответственный' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' },
+        { key: 'rec', label: 'Записано' }, { key: 'came', label: 'Пришло' }, { key: 'att', label: 'Доходимость', type: 'bar' }, { key: 'enr', label: 'Набор', bold: true },
+        { key: 'conv', label: 'ОУ → продажа', type: 'bar' }, { key: 'thr', label: 'Сквозная', type: 'pct' }, { key: 'nsRefuse', label: 'Не пришли · отказ' },
+        { key: 'after', label: 'Отказ после ОУ' }, { key: 'work', label: 'В работе' }, { key: 'dzNow', label: 'Сейчас в дожиме' }, { key: 'dz', label: 'Дошли до дожима' },
+        { key: 'dzEnr', label: 'Набор после дожима' }, { key: 'dzConv', label: 'Конв. дожима', type: 'bar' }, { key: 'noOu', label: 'Купили без ОУ' }];
+      const base = {
         source: [{ key: 'name', label: 'Источник' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' }],
         cabinet: [{ key: 'name', label: 'Кабинет / кампания' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' }],
         campaign: [{ key: 'name', label: 'Кампания' }, { key: 'cabinet', label: 'Кабинет' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' }],
@@ -601,9 +694,101 @@ const app = Vue.createApp({
     },
     searchLabel() { return { course: 'курс', source: 'источник', cabinet: 'кабинет', campaign: 'кампания', manager: 'менеджер' }[this.cutKey]; },
     activeGroup() { return this.f[this.cutKey] || null; },
+    dzStats() {
+      const c = this.cur;
+      return [
+        { label: 'Дошли до дожима', value: c.dz, note: 'доля ' + pct(c.dz, c.came) + ' от пришедших' },
+        { label: 'Сейчас в дожиме', value: c.dzNow },
+        { label: 'Набор после дожима', value: c.dzEnr, note: 'конверсия дожима ' + pct(c.dzEnr, c.dz) },
+        { label: 'Набор без дожима', value: c.enr - c.dzEnr, note: 'купили сразу после ОУ' },
+        { label: 'Отказ после дожима', value: c.dzRefuse },
+        { label: 'Продаж с дожимом', value: pct(c.dzEnr, c.enr), note: 'от всего набора' }
+      ];
+    },
+    dzSalesOpt() {
+      const c = this.cur;
+      return {
+        tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' }, legend: { bottom: 0 },
+        series: [{ type: 'pie', radius: ['40%', '65%'], center: ['50%', '45%'], label: { formatter: '{d}%' },
+          data: [{ name: 'Набор после дожима', value: c.dzEnr }, { name: 'Набор без дожима', value: c.enr - c.dzEnr }] }]
+      };
+    },
+    dzLossOpt() {
+      const e = Object.entries(this.cur.dzLoss).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      return {
+        grid: { left: 10, right: 40, top: 10, bottom: 10, containLabel: true },
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        xAxis: { type: 'value' },
+        yAxis: { type: 'category', inverse: true, data: e.map(x => x[0]), axisLabel: { width: 150, overflow: 'truncate' } },
+        series: [{ name: 'Отказы после дожима', type: 'bar', data: e.map(x => x[1]), label: { show: true, position: 'right' } }]
+      };
+    },
+    managerStackOpt() {
+      const rows = this.cutRows.slice().sort((a, b) => b.rec - a.rec).filter(r => r.rec > 0);
+      const many = rows.length > 12;
+      const parts = [['Набор без дожима', r => r.enrNoDz], ['Набор после дожима', r => r.dzEnr], ['Сейчас в дожиме', r => r.dzNow],
+        ['В работе', r => r.work - r.dzNow], ['Отказ после ОУ', r => r.after], ['Не пришли · отказ', r => r.nsRefuse], ['Не пришли · в работе', r => r.nsWork]];
+      return {
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
+        grid: { left: 10, right: many ? 50 : 20, top: 40, bottom: 10, containLabel: true },
+        xAxis: { type: 'value' },
+        yAxis: { type: 'category', inverse: true, data: rows.map(r => r.name) },
+        dataZoom: many ? [{ type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 11 }, { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [],
+        series: parts.map(([name, fn]) => ({ name, type: 'bar', stack: 'all', data: rows.map(fn) }))
+      };
+    },
+    lossKey() { return this.lossGroup === 'noOu' ? 'noOu' : this.lossRecPart; },
+    lossGroupHint() {
+      return { noOu: 'Лиды, созданные в периоде, без даты ОУ, в статусе «не реализовано»',
+        rec: 'Лиды с датой ОУ в периоде, в статусе «не реализовано»: и не пришедшие, и отказавшиеся после урока',
+        recNot: 'Лиды с датой ОУ в периоде, которые не пришли и в статусе «не реализовано»',
+        recCame: 'Лиды, которые пришли на ОУ в периоде и потом ушли в «не реализовано»' }[this.lossKey];
+    },
+    lossHeat() {
+      const LC = this.cur.lossByCourse[this.lossKey];
+      const courses = Object.keys(LC), rTot = {}, cTot = {};
+      courses.forEach(c => { cTot[c] = 0; Object.entries(LC[c]).forEach(([r, n]) => { rTot[r] = (rTot[r] || 0) + n; cTot[c] += n; }); });
+      courses.sort((a, b) => cTot[b] - cTot[a]);
+      const reasons = Object.keys(rTot).sort((a, b) => rTot[b] - rTot[a]);
+      return { LC, courses, reasons, rTot, cTot };
+    },
+    lossTotal() { return Object.values(this.lossHeat.cTot).reduce((s, n) => s + n, 0); },
+    lossHeatHeight() { return Math.max(260, this.lossHeat.courses.length * 30 + 150) + 'px'; },
+    lossHeatOpt() {
+      const H = this.lossHeat, share = this.lossView === 'share';
+      const data = [];
+      H.courses.forEach((c, yi) => H.reasons.forEach((r, xi) => {
+        const n = H.LC[c][r] || 0;
+        if (n) data.push([xi, yi, share ? Math.round(n / H.cTot[c] * 100) : n, n]);
+      }));
+      const max = data.reduce((m, d) => Math.max(m, d[2]), 1);
+      return {
+        tooltip: { formatter: p => H.courses[p.data[1]] + '<br>' + H.reasons[p.data[0]] + ': <b>' + p.data[3] + '</b> (' + Math.round(p.data[3] / H.cTot[H.courses[p.data[1]]] * 100) + '% внутри курса)' },
+        grid: { left: 10, right: 20, top: 10, bottom: 70, containLabel: true },
+        xAxis: { type: 'category', data: H.reasons, axisLabel: { rotate: 35, interval: 0, width: 140, overflow: 'truncate' }, splitArea: { show: true } },
+        yAxis: { type: 'category', inverse: true, data: H.courses, splitArea: { show: true } },
+        visualMap: { min: 0, max, calculable: true, orient: 'horizontal', left: 'center', bottom: 0, formatter: v => Math.round(v) + (share ? '%' : '') },
+        series: [{ type: 'heatmap', data, label: { show: true, formatter: p => p.data[2] + (share ? '%' : '') } }]
+      };
+    },
+    lossCols() {
+      const top = this.lossHeat.reasons.slice(0, 7);
+      return [{ key: 'name', label: 'Курс' }, { key: 'total', label: 'Всего отказов', bold: true }]
+        .concat(top.map((r, i) => ({ key: 'r' + i, label: r })), this.lossHeat.reasons.length > 7 ? [{ key: 'other', label: 'Прочие' }] : []);
+    },
+    lossRows() {
+      const H = this.lossHeat, top = H.reasons.slice(0, 7), share = this.lossView === 'share';
+      return H.courses.map(c => {
+        const row = { name: c, total: H.cTot[c] };
+        let used = 0;
+        top.forEach((r, i) => { const n = H.LC[c][r] || 0; used += n; row['r' + i] = share ? Math.round(n / H.cTot[c] * 100) + '%' : n; });
+        if (H.reasons.length > 7) row.other = share ? Math.round((H.cTot[c] - used) / H.cTot[c] * 100) + '%' : H.cTot[c] - used;
+        return row;
+      });
+    },
     rankOpt() {
       const m = this.metric, isP = this.isPctMetric;
-      let rows = this.cutRows.filter(r => r[m] != null && (!isP || (m === 'qualPct' ? r.leads >= 10 : r.rec >= 5)));
+      let rows = this.cutRows.filter(r => r[m] != null && (!isP || (m === 'qualPct' ? r.leads >= 10 : m === 'dzConv' ? r.dz >= 3 : r.rec >= 5)));
       rows.sort((a, b) => b[m] - a[m]);
       if (this.rankMode !== 'all') rows = rows.slice(0, 10);
       const val = r => isP ? Math.round(r[m] * 100) : r[m];
@@ -699,6 +884,7 @@ const app = Vue.createApp({
   },
   methods: {
     pct, closeDate,
+    selectCourse(name) { if (!name) return; this.f.course = this.f.course === name ? null : name; },
     selectGroup(name) { if (!name) return; const k = this.cutKey; this.f[k] = this.f[k] === name ? null : name; },
     resetFilters() { for (const k in this.f) this.f[k] = null; }
   }
