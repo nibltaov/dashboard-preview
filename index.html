@@ -10,7 +10,7 @@
 :root{
   --bg:#F2F2F7; --glass:rgba(255,255,255,.66); --glass-strong:rgba(255,255,255,.82); --stroke:rgba(255,255,255,.7);
   --label:#000; --label2:rgba(60,60,67,.62); --label3:rgba(60,60,67,.32); --sep:rgba(60,60,67,.14); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.08);
-  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --purple:#AF52DE; --teal:#30B0C7; --indigo:#5856D6; --yellow:#FFCC00;
+  --sheet:rgba(246,246,248,.96); --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --purple:#AF52DE; --teal:#30B0C7; --indigo:#5856D6; --yellow:#FFCC00;
   --shadow:0 8px 32px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
   --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, Roboto, "Segoe UI", sans-serif;
   --rounded:"SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Roboto, sans-serif;
@@ -18,7 +18,7 @@
 @media (prefers-color-scheme: dark){:root{
   --bg:#000; --glass:rgba(44,44,46,.58); --glass-strong:rgba(44,44,46,.82); --stroke:rgba(255,255,255,.10);
   --label:#fff; --label2:rgba(235,235,245,.62); --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.5); --fill:rgba(120,120,128,.32); --fill2:rgba(120,120,128,.2);
-  --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --purple:#BF5AF2; --teal:#40C8E0; --indigo:#5E5CE6; --yellow:#FFD60A;
+  --sheet:rgba(28,28,30,.96); --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --purple:#BF5AF2; --teal:#40C8E0; --indigo:#5E5CE6; --yellow:#FFD60A;
   --shadow:0 8px 32px rgba(0,0,0,.5);
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -64,19 +64,36 @@ select.pill{appearance:none;-webkit-appearance:none;padding-right:34px;backgroun
 .chip.info{padding:0 12px;cursor:default;background:var(--fill2);color:var(--label2)}
 /* ---------- сетка и карточки ---------- */
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.card{border-radius:26px;padding:18px 18px 12px;min-width:0;grid-column:span 6;position:relative}
-.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.card{border-radius:26px;padding:18px 18px 12px;min-width:0;grid-column:span 6;position:relative;display:flex;flex-direction:column}
+.s3{grid-column:span 3}.s6{grid-column:span 6}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
 .card h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
-.card .why{margin:4px 0 10px;font-size:13px;color:var(--label2);line-height:1.4}
-.card .why b{color:var(--label);font-weight:600}
-.card .why .src{display:block;margin-top:3px;font-size:12px;color:var(--label3)}
-.card .why .src::before{content:'Данные: ';font-weight:600}
+.card h3{font-size:18px;line-height:1.3}
+.card .how{margin:5px 0 0;font-size:13.5px;color:var(--label2);line-height:1.45}
+.take{display:flex;gap:10px;align-items:flex-start;margin:12px 0 10px;padding:11px 14px;border-radius:16px;background:rgba(0,122,255,.08);font-size:14.5px;line-height:1.45}
+@media (prefers-color-scheme: dark){.take{background:rgba(10,132,255,.18)}}
+.take svg,.tip svg{width:20px;height:20px;flex:none;stroke:var(--blue);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.take b{font-weight:650}
+details.src{margin:auto 0 2px;padding-top:6px;font-size:12.5px;color:var(--label2);line-height:1.45}
+details.src summary{cursor:pointer;color:var(--label3);font-weight:500;list-style:none;width:max-content}
+details.src summary::-webkit-details-marker{display:none}
+details.src summary::before{content:"\203A  "}
+details.src[open] summary{margin-bottom:2px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.duo{grid-template-columns:1fr}}
+.tip{border-radius:20px;padding:12px 16px;margin:0 0 16px;font-size:14px;color:var(--label2);display:flex;gap:10px;align-items:center;line-height:1.4}
+.lg{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--label2)}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.gl{padding:12px 14px;border-top:.5px solid var(--sep)}.gl:first-child{border-top:0}
+.gl b{display:block;font-size:15px;margin-bottom:2px}.gl span{font-size:14px;color:var(--label2);line-height:1.45}
+.gl.hi{background:rgba(0,122,255,.14)}
 .ch{width:100%;height:300px}
 .sec{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:30px 4px 12px;display:flex;align-items:center;gap:10px}
 .sec small{font-size:14px;font-weight:500;color:var(--label2)}
 /* ---------- виджеты KPI ---------- */
-.kpi{border-radius:24px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:24px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .kpi .k-l{font-size:13px;font-weight:600;color:var(--label2);display:flex;align-items:center;gap:6px}
+.kpi .k-i{margin-left:auto;width:18px;height:18px;border-radius:50%;background:var(--fill);color:var(--label2);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.kpi:hover{background:var(--glass-strong)}
 .kpi .k-l svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kpi .k-v{font-family:var(--rounded);font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-bottom:16px}
@@ -104,10 +121,31 @@ tr.act td{background:rgba(0,122,255,.12)!important}
 .tbl-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .search{height:34px;border-radius:10px;border:0;background:var(--fill);padding:0 12px 0 32px;min-width:220px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center}
 .muted{color:var(--label2);font-size:12.5px}
+
+/* ---------- понятные подписи ---------- */
+.subtitle{font-size:16px;color:var(--label2);margin-top:4px;letter-spacing:-.005em}
+.card .how{margin:6px 0 10px;font-size:14px;color:var(--label2);line-height:1.45}
+.card .how b{color:var(--label);font-weight:600}
+.take{display:flex;gap:10px;align-items:flex-start;background:rgba(0,122,255,.08);border-radius:14px;padding:11px 13px;margin:0 0 12px;font-size:15px;line-height:1.45}
+.take svg{width:20px;height:20px;flex:none;stroke:var(--blue);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.take b{font-weight:700}
+@media (prefers-color-scheme: dark){.take{background:rgba(10,132,255,.16)}}
+.card .src{margin:-4px 0 10px;font-size:12px;color:var(--label3)}
+.path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.step{border-radius:20px;padding:12px 14px;position:relative;display:flex;flex-direction:column;gap:2px}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-bottom:4px}
+.step b{font-size:15px;letter-spacing:-.01em}.step span:last-child{font-size:12.5px;color:var(--label2);line-height:1.35}
+.step:not(:last-child)::after{content:"›";position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--label3);z-index:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mini{font-size:13px;font-weight:600;color:var(--label2);margin:2px 0 4px}
+.gl-row{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border-top:.5px solid var(--sep)}
+.gl-row:first-child{border-top:0}.gl-row b{font-size:15px}.gl-row span{font-size:14px;color:var(--label2);line-height:1.4}
+@media (max-width:1100px){.path{grid-template-columns:repeat(3,minmax(0,1fr))}.step::after{display:none}.two{grid-template-columns:1fr}}
+@media (max-width:600px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---------- шторка ---------- */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .scrim.open{display:flex}
-.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:32px 32px 0 0;padding:10px 20px 28px;background:var(--glass-strong)}
+.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:32px 32px 0 0;padding:10px 20px 28px;background:var(--sheet);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 @media (min-width:900px){.scrim{align-items:center}.sheet{border-radius:32px}}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--label3);margin:2px auto 12px}
 .sheet h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
@@ -234,7 +272,7 @@ function simulate(created) {
       if (R() < .38) { call(t + (1 + R() * 2) * DAY, 'out', true, 40, 240); } else { lose(t + 3 * DAY, null, R() < .7 ? 'Не дозвонились' : 'Не отвечает после первого контакта'); return L; }
     }
     ev(t + (10 + R() * 120) * MIN, 5); incoming();
-    if (R() < sg.nq) { lose(t + R() * HR, null, pick(NQ_REASONS)); return L; }
+    if (R() < sg.nq) { lose(t + R() * HR, null, wpick([['Спам', 3], ['Дубль', 3], ['Ошибочная заявка', 2.5], ['Неверный номер', 1.5], ['Не целевой возраст', 1.5], ['Ребёнок младше 14 лет', .6]])); return L; }
     if (R() < .12) { lose(t + R() * DAY, EARLY); return L; }
     neglect();
     if (R() < .45) {
@@ -243,6 +281,7 @@ function simulate(created) {
       if (R() < .15) { lose(t + DAY, CONSULT); return L; }
       neglect();
     }
+    if (R() < .035) { ev(t + (1 + R() * 3) * DAY, 13); call(t, 'out', true, 120, 400); ev(t + (1 + R() * 2) * DAY, WON); return L; }
     const ouAt = nextOU(c, t); L.ouAt = ouAt;
     ev(t + (5 + R() * 60) * MIN, 8); incoming();
     // напоминание перед ОУ
@@ -427,13 +466,33 @@ function row(name, a) {
    СОСТОЯНИЕ ИНТЕРФЕЙСА
    ===================================================================== */
 const PAGES = [
-  ['overview', 'Обзор', '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>'],
-  ['funnel', 'Воронка и ОУ', '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'],
-  ['calls', 'Звонки', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>'],
-  ['managers', 'Менеджеры', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6 6 0 00-4-5.6"/>'],
-  ['sources', 'Реклама', '<path d="M3 11v3a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>'],
-  ['courses', 'Курсы', '<path d="M2 8l10-5 10 5-10 5zM6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>']
+  ['overview', 'Обзор', 'Главные цифры за период и где мы теряем лидов', '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>'],
+  ['funnel', 'Воронка и ОУ', 'Как лиды проходят открытый урок и почему не доходят до набора', '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'],
+  ['calls', 'Звонки', 'Сколько, когда и на каком этапе звонят менеджеры', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>'],
+  ['managers', 'Менеджеры', 'Результаты каждого менеджера в сравнении со средним по отделу', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6 6 0 00-4-5.6"/>'],
+  ['sources', 'Реклама', 'Какая реклама приводит подходящих лидов, а какая — нет', '<path d="M3 11v3a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>'],
+  ['courses', 'Курсы', 'Какие курсы работают лучше, а какие хуже', '<path d="M2 8l10-5 10 5-10 5zM6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>']
 ];
+// словарь терминов: шторка «Словарь» и подсказки к цифрам
+const GLOSS = [
+  ['Лид', 'Заявка от человека, который интересуется курсом.'],
+  ['Квал', 'Подходящий лид: не спам, не дубль, нужный возраст, верный номер. Неквал — все остальные.'],
+  ['ОУ', 'Открытый урок — бесплатное занятие, где рассказываем о курсе.'],
+  ['Записано на ОУ', 'Лиды, которым менеджер назначил дату открытого урока.'],
+  ['Пришло на ОУ', 'Записавшиеся, которые действительно пришли на урок.'],
+  ['Доходимость ОУ', 'Какая часть записавшихся пришла на урок.'],
+  ['Не предупредил', 'Записался, не пришёл и не предупредил об этом.'],
+  ['Дожим', 'Повторные звонки после урока, чтобы помочь лиду принять решение.'],
+  ['Набор', 'Лид оплатил и записался на курс.'],
+  ['ОУ → набор', 'Какая часть пришедших на урок дошла до набора.'],
+  ['Сквозная конверсия', 'Какая часть записавшихся на урок дошла до набора.'],
+  ['Конверсия дожима', 'Какая часть лидов из дожима дошла до набора.'],
+  ['Набор от квал', 'Какая часть подходящих лидов дошла до набора.'],
+  ['Не реализовано', 'Лид отказался. Причину отказа менеджер выбирает в карточке.'],
+  ['Дозвон', 'Какая часть звонков закончилась разговором.'],
+  ['Результативный звонок', 'Разговор длиннее порога из настроек (по умолчанию 10 секунд).']
+];
+const GL = Object.fromEntries(GLOSS);
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const MIN_DATE = '2026-06-01', MAX_DATE = iso(TODAY);
 const PRESETS = [
@@ -444,166 +503,239 @@ const PRESETS = [
   ['all', 'Всё время', () => [MIN_DATE, MAX_DATE]]
 ];
 const ST = {
-  page: 'overview', from: iso(TODAY - 29 * DAY), to: MAX_DATE,
+  page: 'overview', from: '2026-11-01', to: '2026-11-30',
   f: { course: null, source: null, manager: null, branch: null, format: null, cabinet: null, campaign: null },
-  nq: NQ_DEFAULT.slice(), minDur: 10, staleDays: 3, srcCut: 'source', srcMetric: 'thr', courseMetric: 'att', lossGroup: 'noOu', sort: {}, q: {}
+  nq: NQ_DEFAULT.slice(), minDur: 10, showSrc: false, srcCut: 'source', srcMetric: 'thr', courseMetric: 'att', lossGroup: 'noOu', lossCourse: null, full: {}, sort: {}, q: {}
 };
-try { const s = JSON.parse(localStorage.getItem('proweb_ios_dash')); if (s) { if (Array.isArray(s.nq)) ST.nq = s.nq; if (s.minDur != null) ST.minDur = s.minDur; if (s.staleDays) ST.staleDays = s.staleDays; } } catch (e) {}
-const save = () => { try { localStorage.setItem('proweb_ios_dash', JSON.stringify({ nq: ST.nq, minDur: ST.minDur, staleDays: ST.staleDays })); } catch (e) {} };
-const fq = () => Object.assign({}, ST.f, { nq: ST.nq, minDur: ST.minDur, staleDays: ST.staleDays });
+try { const s = JSON.parse(localStorage.getItem('proweb_ios_dash')); if (s) { if (Array.isArray(s.nq)) ST.nq = s.nq; if (s.minDur != null) ST.minDur = s.minDur; if (s.showSrc != null) ST.showSrc = s.showSrc; } } catch (e) {}
+const save = () => { try { localStorage.setItem('proweb_ios_dash', JSON.stringify({ nq: ST.nq, minDur: ST.minDur, showSrc: ST.showSrc })); } catch (e) {} };
+const fq = () => Object.assign({}, ST.f, { nq: ST.nq, minDur: ST.minDur, staleDays: 3 });
 let RES = null;
 function recompute() { RES = analyze(Date.parse(ST.from + 'T00:00:00Z'), Date.parse(ST.to + 'T00:00:00Z') + DAY, fq()); }
 
 /* =====================================================================
    ФОРМАТИРОВАНИЕ
    ===================================================================== */
-const P = v => v == null ? '—' : Math.round(v * 100) + '%';
-const N = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('ru-RU');
-const I = v => v == null ? '—' : Math.round(v).toLocaleString('ru-RU');
-const SEC = v => v == null ? '—' : Math.floor(v / 60) + ':' + pad(Math.round(v % 60));
+const P = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
+const N = v => v == null || !isFinite(v) ? '—' : (Math.round(v * 10) / 10).toLocaleString('ru-RU');
+const I = v => v == null || !isFinite(v) ? '—' : Math.round(v).toLocaleString('ru-RU');
+const SEC = v => v == null || !isFinite(v) ? '—' : Math.floor(v / 60) + ':' + pad(Math.round(v % 60));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 const dmy = d => d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4);
+const NODATA = 'за выбранный период данных недостаточно для вывода.';
+const q = s => '«' + s + '»';
+const sumObj = o => Object.values(o).reduce((s, x) => s + x, 0);
+const sorted = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+const DAYS = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+const DAYS_S = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+// цвета из стандартной палитры ECharts, закреплённые за смыслом
+const GREEN = '#91cc75', RED = '#ee6666', BLUE = '#5470c6', YELLOW = '#fac858', GREY = '#b6b6b6';
 
 /* =====================================================================
-   ГРАФИКИ (стандартный стиль ECharts)
+   КАРТОЧКИ И ГРАФИКИ (стандартный стиль ECharts)
    ===================================================================== */
 let CHARTS = [];
 const DEFS = [];
-const chartCard = (id, title, why, src, h, cls, extra) =>
-  `<section class="card glass ${cls || ''}"><h3>${title}</h3><p class="why">${why}${src ? `<span class="src">${src}</span>` : ''}</p>${extra || ''}<div class="ch" id="${id}" style="height:${h || 300}px"></div></section>`;
+const BULB = '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>';
+const take = t => `<div class="take">${BULB}<div><b>Вывод:</b> ${t}</div></div>`;
+const head = (title, how, concl, src, extra) => `<h3>${title}</h3><p class="how"><b>Как читать:</b> ${how}</p>${concl ? take(concl) : ''}${ST.showSrc && src ? `<p class="src">Данные: ${src}</p>` : ''}${extra || ''}`;
+const card = (id, title, how, concl, src, h, cls, extra) =>
+  `<section class="card glass ${cls || ''}">${head(title, how, concl, src, extra)}<div class="ch" id="${id}" style="height:${h || 300}px"></div></section>`;
 const def = (id, opt, onClick, height) => DEFS.push({ id, opt, onClick, height });
 const zoomY = n => n > 12 ? [{ type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 11 }, { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [];
-const hbar = (names, values, o) => Object.assign({
+const hbar = (names, series, o) => Object.assign({
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-  grid: { left: 10, right: names.length > 12 ? 56 : 50, top: 10, bottom: 10, containLabel: true },
-  xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: names, axisLabel: { width: 170, overflow: 'truncate' } },
-  dataZoom: zoomY(names.length),
-  series: [{ type: 'bar', data: values, label: { show: true, position: 'right' } }]
+  grid: { left: 10, right: names.length > 12 ? 60 : 56, top: 10, bottom: 10, containLabel: true },
+  xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: names, axisLabel: { width: 180, overflow: 'truncate' } },
+  dataZoom: zoomY(names.length), series
 }, o || {});
-const hl = (name, key, v) => name === ST.f[key] ? { value: v, itemStyle: { color: '#ee6666' } } : v;
+const hl = (name, key, v) => name === ST.f[key] ? { value: v, itemStyle: { color: RED } } : v;
+const stats = items => `<div class="stats">${items.map(([l, v, c]) => `<div class="st"${c ? ` style="box-shadow:inset 3px 0 0 ${c}"` : ''}><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+// лучший и худший по показателю — для выводов
+const bestWorst = (rows, key) => { const r = rows.filter(x => x[key] != null).sort((a, b) => b[key] - a[key]); return r.length >= 2 ? [r[0], r[r.length - 1]] : null; };
 
 /* =====================================================================
    ОТРИСОВКА
    ===================================================================== */
 function renderNav() {
-  const ic = p => `<svg viewBox="0 0 24 24">${p[2]}</svg>`;
+  const ic = p => `<svg viewBox="0 0 24 24">${p[3]}</svg>`;
   document.getElementById('side').innerHTML = `<div class="brand"><div class="brand-ic">PW</div><div><b>PROWEB</b><span>staff.proweb.uz · Аналитика</span></div></div>` +
     PAGES.map(p => `<button class="nav ${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${ic(p)}${p[1]}</button>`).join('') +
-    `<div class="side-foot">Демо-данные в формате модели «Лид» и таблицы звонков. ${LEADS.length.toLocaleString('ru-RU')} лидов, ${LEADS.reduce((s, l) => s + l.calls.length, 0).toLocaleString('ru-RU')} звонков.</div>`;
+    `<button class="nav" data-sheet="glossary" style="margin-top:8px"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2zM4 5v16M8 7h6"/></svg>Словарь терминов</button>` +
+    `<div class="side-foot">Демо-данные в формате модели «Лид» и таблицы звонков: ${LEADS.length.toLocaleString('ru-RU')} лидов, ${LEADS.reduce((s, l) => s + l.calls.length, 0).toLocaleString('ru-RU')} звонков.</div>`;
   document.getElementById('tabbar').innerHTML = PAGES.map(p => `<button class="tab ${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${ic(p)}${p[1].split(' ')[0]}</button>`).join('');
 }
 function header() {
-  const title = PAGES.find(p => p[0] === ST.page)[1];
+  const pg = PAGES.find(p => p[0] === ST.page);
   const preset = (PRESETS.find(([, , fn]) => { const [a, b] = fn(); return a === ST.from && b === ST.to; }) || [])[0];
   const fl = { course: 'Курс', source: 'Источник', manager: 'Менеджер', branch: 'Филиал', format: 'Формат', cabinet: 'Кабинет', campaign: 'Кампания' };
   const chips = Object.entries(ST.f).filter(([, v]) => v).map(([k, v]) => `<button class="chip" data-clear="${k}">${fl[k]}: ${esc(v)} <i>×</i></button>`).join('');
-  return `<div class="top"><div><div class="eyebrow">Аналитика · Лиды · ${dmy(ST.from)} — ${dmy(ST.to)}</div><h1>${title}</h1></div>
+  return `<div class="top"><div><div class="eyebrow">Аналитика · Лиды · ${dmy(ST.from)} — ${dmy(ST.to)}</div><h1>${pg[1]}</h1><div class="subtitle">${pg[2]}</div></div>
     <div class="tools">
       <div class="range glass"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
         <input type="date" id="from" value="${ST.from}" min="${MIN_DATE}" max="${ST.to}" aria-label="Дата с"><span>—</span>
         <input type="date" id="to" value="${ST.to}" min="${ST.from}" max="${MAX_DATE}" aria-label="Дата по"></div>
       <button class="pill glass" data-sheet="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Фильтры</button>
-      <button class="pill glass" data-sheet="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Настройки</button>
+      <button class="pill glass" data-sheet="glossary"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.2-1.5 2.5M12 17h.01"/></svg>Словарь</button>
+      <button class="pill glass" data-sheet="settings" aria-label="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
     </div></div>
-    <div class="row" style="margin:-6px 0 12px"><div class="seg">${PRESETS.map(([k, n]) => `<button class="${preset === k ? 'on' : ''}" data-preset="${k}">${n}</button>`).join('')}</div></div>
-    <div class="chips"><span class="chip info">Главная Воронка · прошли валидацию</span><span class="chip info">Неквал: ${ST.nq.length} причин · звонок от ${ST.minDur} с</span>${chips}</div>`;
+    <div class="row" style="margin:-4px 0 12px"><div class="seg">${PRESETS.map(([k, n]) => `<button class="${preset === k ? 'on' : ''}" data-preset="${k}">${n}</button>`).join('')}</div></div>
+    ${chips ? `<div class="chips">${chips}</div>` : ''}`;
 }
-const kpi = (label, val) => `<div class="kpi glass"><div class="k-l">${label}</div><div class="k-v">${val}</div></div>`;
-function kpis() {
-  const r = row('', RES);
-  return `<div class="kgrid">${kpi('Пришло лидов', I(r.leads))}${kpi('Квал', I(r.qual))}${kpi('Квал %', P(r.qualRate))}${kpi('Записано на ОУ', I(r.rec))}${kpi('Пришло на ОУ', I(r.came))}
-    ${kpi('Доходимость ОУ', P(r.att))}${kpi('Набор', I(r.enr))}${kpi('ОУ → набор', P(r.conv))}${kpi('Конверсия дожима', P(r.dzConv))}${kpi('Звонков на лида', N(r.callsPerLead))}</div>`;
+const KPI_DEF = r => ({
+  'Пришло лидов': I(r.leads), 'Квал': I(r.qual), 'Неквал': I(r.leads - r.qual), 'Квал %': P(r.qualRate), 'Записано на ОУ': I(r.rec), 'Пришло на ОУ': I(r.came),
+  'Доходимость ОУ': P(r.att), 'Не предупредил': I(r.notWarned), 'Набор': I(r.enr), 'ОУ → набор': P(r.conv), 'Сквозная конверсия': P(r.thr), 'Конверсия дожима': P(r.dzConv),
+  'Набор от квал': P(r.wonQual), 'Звонков на лида': N(r.callsPerLead), 'Дозвон': P(r.ansRate)
+});
+const KPI_TIPS = { 'Пришло лидов': GL['Лид'], 'Неквал': GL['Квал'], 'Квал %': 'Какая часть лидов подходящие. ' + GL['Квал'], 'Звонков на лида': 'Сколько в среднем звонков сделано одному лиду за период.' };
+function kpis(list) {
+  const v = KPI_DEF(row('', RES));
+  return `<div class="kgrid">${list.map(l => `<div class="kpi glass" title="${esc(GL[l] || KPI_TIPS[l] || '')}"><div class="k-l">${l}</div><div class="k-v">${v[l]}</div></div>`).join('')}</div>`;
 }
 
 /* ---------- Обзор ---------- */
+function pathStrip() {
+  const steps = [['Лид', 'оставил заявку'], ['Квал', 'подходит нам: не спам и не дубль'], ['Записан на ОУ', 'менеджер назначил открытый урок'], ['Пришёл на ОУ', 'был на уроке'], ['Дожим', 'звонки после урока'], ['Набор', 'оплатил и записался на курс']];
+  return `<div class="path">${steps.map(([t, d], i) => `<div class="step glass"><span class="n">${i + 1}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+}
 function pageOverview() {
-  const lostTot = RES.lostPrev.reduce((s, x) => s + x, 0);
-  let h = kpis() + `<div class="grid">`;
-  h += chartCard('c_now', 'Где сейчас лиды за период', '<b>Что искать:</b> большие столбцы на ранних статусах — лидов не успевают обработать.', 'Дата создания в AMOCRM, Текущий статус', 440, 's5');
-  h += chartCard('c_lost', 'С какого статуса уходят в «Не реализовано» и почему', `<b>Что искать:</b> высокий столбец на позднем статусе — дорогая потеря, в лида уже вложено время. Всего отказов: ${I(lostTot)}.`, 'Предыдущий статус (статус перед «Не реализовано»), Loss reason', 440, 's7');
+  const cs = RES.curSt, won = cs[WON], lost = cs[LOST], tot = cs.reduce((s, x) => s + x, 0), open = tot - won - lost;
+  const openTop = cs.map((v, i) => [i, v]).filter(([i]) => i !== WON && i !== LOST).sort((a, b) => b[1] - a[1])[0];
+  let h = pathStrip() + kpis(['Пришло лидов', 'Квал', 'Квал %', 'Записано на ОУ', 'Пришло на ОУ', 'Доходимость ОУ', 'Набор', 'ОУ → набор', 'Конверсия дожима', 'Звонков на лида']) + `<div class="grid">`;
+  // 1. что сейчас с лидами
+  const t1 = tot ? `из ${I(tot)} лидов ${I(won)} (${P(won / tot)}) уже в наборе, ${I(lost)} (${P(lost / tot)}) отказались, ${I(open)} ещё в работе${openTop && openTop[1] ? ` — больше всего на статусе ${q(STATUSES[openTop[0]])} (${I(openTop[1])})` : ''}.` : NODATA;
+  h += card('c_now', 'Что сейчас с лидами, которые пришли за период', 'каждая полоса — статус в amoCRM, число — сколько лидов в нём сейчас. Зелёным — набор, красным — отказ, синим — ещё в работе.', t1,
+    'Дата создания в AMOCRM, Текущий статус', 440, 's6', stats([['В работе', I(open), BLUE], ['Набор', I(won), GREEN], ['Отказ', I(lost), RED]]));
+  // 2. на каком статусе теряем
+  const lp = RES.lostPrev.map((v, i) => [i, v]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const topReason = i => (sorted(RES.X.lostReasons[i])[0] || ['—'])[0];
+  const lostTot = lp.reduce((s, x) => s + x[1], 0);
+  const t2 = lp.length ? `чаще всего лидов теряем на статусе ${q(STATUSES[lp[0][0]])}: ${I(lp[0][1])} из ${I(lostTot)} отказов (${P(lp[0][1] / lostTot)}). Главная причина там — ${q(topReason(lp[0][0]))}.` : NODATA;
+  h += card('c_from', 'На каком этапе лиды отказываются', 'полоса — статус, на котором лид был перед отказом. Число — сколько отказов, рядом — самая частая причина.', t2,
+    'Предыдущий статус (статус перед «Не реализовано»), Loss reason', 440, 's6');
+  // 3. почему отказываются
+  const all = {}; RES.X.lostReasons.forEach(o => Object.entries(o).forEach(([k, v]) => all[k] = (all[k] || 0) + v));
+  const rs = sorted(all), nqSet = new Set(ST.nq), nqN = rs.filter(([k]) => nqSet.has(k)).reduce((s, x) => s + x[1], 0), allN = sumObj(all);
+  const t3 = rs.length ? `главная причина отказа — ${q(rs[0][0])}: ${I(rs[0][1])} (${P(rs[0][1] / allN)}). ${nqN ? `Ещё ${I(nqN)} ${plural(nqN, 'отказ', 'отказа', 'отказов')} (${P(nqN / allN)}) — неквал: спам, дубли, ошибочные заявки. Это вопрос к рекламе, а не к менеджерам.` : ''}` : NODATA;
+  h += card('c_why', 'Почему лиды отказываются', 'полоса — причина отказа из карточки лида. Серым — неквал (лид нам не подходит), синим — отказ подходящего лида.', t3, 'Текущий статус = «Не реализовано», Loss reason', 420, 's12');
   h += `</div>`;
-  const cst = RES.curSt.map((v, i) => [STATUSES[i], v]).filter(x => x[1] > 0);
-  def('c_now', hbar(cst.map(x => x[0]), cst.map(x => x[1])));
-  const from = RES.lostPrev.map((v, i) => i).filter(i => RES.lostPrev[i] > 0);
-  const topR = {}; from.forEach(i => Object.entries(RES.X.lostReasons[i]).forEach(([k, v]) => topR[k] = (topR[k] || 0) + v));
-  const top = Object.entries(topR).sort((a, b) => b[1] - a[1]).slice(0, 7).map(x => x[0]);
-  const series = top.map(rn => ({ name: rn, type: 'bar', stack: 'l', data: from.map(i => RES.X.lostReasons[i][rn] || 0) }));
-  series.push({ name: 'Прочие', type: 'bar', stack: 'l', data: from.map(i => Object.entries(RES.X.lostReasons[i]).filter(([k]) => !top.includes(k)).reduce((s, [, v]) => s + v, 0)) });
-  def('c_lost', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { type: 'scroll', top: 0 }, grid: { left: 10, right: 20, top: 40, bottom: 10, containLabel: true },
-    xAxis: { type: 'category', data: from.map(i => STATUSES[i]), axisLabel: { interval: 0, rotate: 30 } }, yAxis: { type: 'value' }, series });
+  // графики
+  const st = cs.map((v, i) => [i, v]).filter(x => x[1] > 0);
+  def('c_now', hbar(st.map(x => STATUSES[x[0]]), [{ type: 'bar', name: 'Лидов', data: st.map(([i, v]) => ({ value: v, itemStyle: { color: i === WON ? GREEN : i === LOST ? RED : BLUE } })), label: { show: true, position: 'right' } }]));
+  def('c_from', hbar(lp.map(x => STATUSES[x[0]]), [{ type: 'bar', name: 'Отказов', data: lp.map(x => x[1]), label: { show: true, position: 'right', formatter: p => `${p.value} · ${topReason(lp[p.dataIndex][0])}` } }], {
+    grid: { left: 10, right: 190, top: 10, bottom: 10, containLabel: true },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => { const i = lp[ps[0].dataIndex][0]; return `<b>${STATUSES[i]}</b> — ${ps[0].value} отказов<br>` + sorted(RES.X.lostReasons[i]).slice(0, 6).map(([k, v]) => `${k}: ${v}`).join('<br>'); } } }));
+  const top = rs.slice(0, 10), rest = rs.slice(10).reduce((s, x) => s + x[1], 0);
+  if (rest) top.push(['Прочие причины', rest]);
+  def('c_why', hbar(top.map(x => x[0]), [{ type: 'bar', name: 'Отказов', data: top.map(([k, v]) => ({ value: v, itemStyle: { color: nqSet.has(k) ? GREY : BLUE } })), label: { show: true, position: 'right', formatter: p => `${p.value} · ${P(p.value / allN)}` } }]));
   return h;
 }
 
 /* ---------- Воронка и ОУ ---------- */
 function pageFunnel() {
   const r = row('', RES);
-  let h = kpis() + `<div class="grid">`;
-  h += chartCard('c_ou', 'Воронка открытого урока', '<b>Что искать:</b> провал между «Записано» и «Пришло» — работа с напоминаниями; между «Пришло» и «Набор» — работа с возражениями.', 'Дата ОУ в периоде, Open lesson visited, Дожимали, Текущий статус', 340, 's7');
-  const nsTot = Object.values(RES.X.nsLoss).reduce((s, x) => s + x, 0);
-  h += chartCard('c_ns', 'Почему не пришли', `<b>Что искать:</b> главную причину неявки. Записаны на ОУ в периоде, не пришли и уже в «Не реализовано»: ${I(nsTot)}.`, 'Дата ОУ, Open lesson visited = нет, Текущий статус = «Не реализовано», Loss reason', 340, 's5');
-  h += chartCard('c_attc', 'Доходимость ОУ по курсам', '<b>Что искать:</b> курсы ниже линии среднего. Часто дело во времени ОУ или в том, что курс продают «не тем».', 'Дата ОУ, Open lesson visited, Курсы', 420, 's7');
-  h += `<section class="card glass s5"><h3>Дожим</h3><p class="why"><b>Что искать:</b> доля дожима растёт, а конверсия падает — менеджеры держат в дожиме тех, кого уже не вернуть.<span class="src">Дожимали, Текущий статус, Loss reason</span></p>
-    <div class="stats"><div class="st"><div class="l">Дожимали</div><div class="v">${I(r.dz)}</div></div><div class="st"><div class="l">Сейчас в дожиме</div><div class="v">${I(r.dzNow)}</div></div>
-    <div class="st"><div class="l">Набор после дожима</div><div class="v">${I(RES.dzEnr)}</div></div><div class="st"><div class="l">Набор без дожима</div><div class="v">${I(r.enr - RES.dzEnr)}</div></div>
-    <div class="st"><div class="l">Отказ после дожима</div><div class="v">${I(RES.dzRefuse)}</div></div><div class="st"><div class="l">Набор без ОУ</div><div class="v">${I(r.noOu)}</div></div></div>
-    <div class="ch" id="c_dzl" style="height:200px"></div></section>`;
-  const groups = { noOu: 'Не записаны на ОУ', rec: 'Записаны: все', recNot: 'Записаны: не пришли', recCame: 'Пришли, отказ после ОУ' };
-  h += chartCard('c_heat', 'Причины «не реализовано» по курсам', '<b>Что искать:</b> яркая клетка, которой нет у других курсов, — проблема конкретного курса. Нажмите на строку, чтобы отфильтровать курс.', 'Текущий статус = «Не реализовано», Loss reason, Курсы, Дата ОУ, Open lesson visited', 0, 's12',
-    `<div class="row"><div class="seg">${Object.entries(groups).map(([k, v]) => `<button class="${ST.lossGroup === k ? 'on' : ''}" data-set="lossGroup:${k}">${v}</button>`).join('')}</div></div>`);
-  h += `</div>`;
-  def('c_ou', { tooltip: { trigger: 'item', formatter: p => `${p.name}: <b>${p.value}</b> (${P(ratio(p.value, r.rec))})` },
-    series: [{ type: 'funnel', sort: 'none', left: '5%', width: '66%', top: 10, bottom: 10, minSize: '10%', gap: 3, label: { show: true, position: 'right', formatter: p => `${p.name}  ${p.value}  (${P(ratio(p.value, r.rec))})` },
-      data: [{ name: 'Записано на ОУ', value: r.rec }, { name: 'Пришло на ОУ', value: r.came }, { name: 'Дожимали', value: r.dz }, { name: 'Набор', value: r.enr }] }] });
-  const ns = Object.entries(RES.X.nsLoss).sort((a, b) => b[1] - a[1]);
-  def('c_ns', hbar(ns.map(x => x[0]), ns.map(x => x[1]), { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => `${ps[0].name}: <b>${ps[0].value}</b> (${P(ratio(ps[0].value, nsTot))})` } }));
+  let h = kpis(['Записано на ОУ', 'Пришло на ОУ', 'Доходимость ОУ', 'Не предупредил', 'Набор', 'ОУ → набор', 'Сквозная конверсия']) + `<div class="grid">`;
+  // 1. воронка ОУ из трёх шагов
+  const t1 = r.rec ? `из ${I(r.rec)} записавшихся на открытый урок пришли ${I(r.came)} (${P(r.att)}), до набора дошли ${I(r.enr)} — это ${P(r.conv)} от пришедших и ${P(r.thr)} от записавшихся. ${r.att != null && r.conv != null ? (1 - r.att > 1 - r.conv ? 'Больше всего теряем до урока: на неявках.' : 'Больше всего теряем после урока: пришли, но не дошли до набора.') : ''}` : NODATA;
+  h += card('c_ou', 'Сколько записавшихся на открытый урок дошли до набора', 'каждая ступень — шаг пути. Ширина — сколько лидов дошло до шага, процент — сколько перешло с предыдущего шага.', t1,
+    'Дата ОУ в периоде, Open lesson visited, Текущий статус', 320, 's6');
+  // 2. почему не пришли
+  const ns = sorted(RES.X.nsLoss), nsTot = sumObj(RES.X.nsLoss);
+  const t2 = ns.length ? `чаще всего не приходят по причине ${q(ns[0][0])}: ${I(ns[0][1])} из ${I(nsTot)} (${P(ns[0][1] / nsTot)}).` : NODATA;
+  h += card('c_ns', 'Почему записавшиеся не пришли на урок', `полоса — причина отказа. Здесь только те, кто записался, не пришёл и уже отказался: ${I(nsTot)} ${plural(nsTot, 'лид', 'лида', 'лидов')}.`, t2,
+    'Дата ОУ, Open lesson visited = нет, Текущий статус = «Не реализовано», Loss reason', 320, 's6');
+  // 3. доходимость по курсам
   const cr = Object.entries(RES.groups.course).map(([n, a]) => row(n, a)).filter(c => c.rec >= 5).sort((a, b) => b.att - a.att);
+  const bw = bestWorst(cr, 'att');
+  const t3 = bw ? `лучше всего приходят на курс ${q(bw[0].name)} (${P(bw[0].att)}), хуже всего — на ${q(bw[1].name)} (${P(bw[1].att)}). В среднем по всем курсам — ${P(r.att)}.` : NODATA;
+  h += card('c_attc', 'На какие курсы приходят лучше, а на какие хуже', 'полоса — доходимость ОУ курса: какая часть записавшихся пришла. Пунктир — среднее по всем курсам.', t3, 'Дата ОУ, Open lesson visited, Курсы', 440, 's6');
+  // 4. дожим
+  const dzl = sorted(RES.X.dzLoss);
+  const t4 = r.dz ? `в дожиме было ${I(r.dz)} ${plural(r.dz, 'лид', 'лида', 'лидов')}, до набора из них дошли ${I(RES.dzEnr)} (${P(r.dzConv)}). Через дожим пришло ${P(ratio(RES.dzEnr, r.enr))} всего набора.${dzl.length ? ` Главная причина отказа после дожима — ${q(dzl[0][0])}.` : ''}` : NODATA;
+  h += `<section class="card glass s6">${head('Работает ли дожим', 'дожим — звонки после урока. Цифры — что стало с лидами, которых дожимали. Ниже — почему они отказались.', t4, 'Дожимали, Текущий статус, Loss reason',
+    stats([['Дожимали', I(r.dz)], ['Набор после дожима', I(RES.dzEnr), GREEN], ['Отказ после дожима', I(RES.dzRefuse), RED], ['Сейчас в дожиме', I(r.dzNow), BLUE], ['Набор без дожима', I(r.enr - RES.dzEnr)], ['Конверсия дожима', P(r.dzConv)]]))}
+    <div class="ch" id="c_dzl" style="height:190px"></div></section>`;
+  // 5. отказы по курсам
+  const groups = { noOu: 'Не записались на ОУ', recNot: 'Записались, но не пришли', recCame: 'Пришли, но отказались' };
+  const LC = RES.X.lossCourse[ST.lossGroup], cT = Object.fromEntries(Object.entries(LC).map(([c, o]) => [c, sumObj(o)]));
+  const courses = sorted(cT);
+  if (ST.lossCourse && !LC[ST.lossCourse]) ST.lossCourse = null;
+  const sel = ST.lossCourse, reasons = {};
+  Object.entries(LC).forEach(([c, o]) => { if (!sel || c === sel) Object.entries(o).forEach(([k, v]) => reasons[k] = (reasons[k] || 0) + v); });
+  const rsn = sorted(reasons), rTot = sumObj(reasons);
+  const t5 = courses.length ? (sel ? `у курса ${q(sel)} ${I(cT[sel])} ${plural(cT[sel], 'отказ', 'отказа', 'отказов')}. Главная причина — ${q(rsn[0][0])} (${P(rsn[0][1] / rTot)}).`
+    : `больше всего отказов у курса ${q(courses[0][0])} — ${I(courses[0][1])}. По всем курсам главная причина — ${q(rsn[0][0])} (${P(rsn[0][1] / rTot)}).`) : NODATA;
+  const lcH = Math.max(300, courses.length * 28 + 30);
+  h += `<section class="card glass s12">${head('Почему отказываются на каждом курсе', 'слева — сколько отказов у каждого курса. Нажмите на курс, и справа появятся его причины отказа. Нажмите ещё раз, чтобы снова видеть все курсы.', t5,
+    'Текущий статус = «Не реализовано», Loss reason, Курсы, Дата ОУ, Open lesson visited',
+    `<div class="row"><div class="seg">${Object.entries(groups).map(([k, v]) => `<button class="${ST.lossGroup === k ? 'on' : ''}" data-set="lossGroup:${k}">${v}</button>`).join('')}</div>${sel ? `<button class="chip" data-set="lossCourse:">Курс: ${esc(sel)} <i>×</i></button>` : ''}</div>`)}
+    <div class="two"><div><div class="mini">Отказы по курсам</div><div class="ch" id="c_lcc" style="height:${lcH}px"></div></div>
+    <div><div class="mini">Причины отказа · ${sel ? esc(sel) : 'все курсы'}</div><div class="ch" id="c_lcr" style="height:${lcH}px"></div></div></div></section>`;
+  h += `</div>`;
+  // графики
+  def('c_ou', { tooltip: { trigger: 'item', formatter: p => `${p.name}: <b>${p.value}</b>` },
+    series: [{ type: 'funnel', sort: 'none', left: '4%', width: '58%', top: 10, bottom: 10, minSize: '22%', gap: 4, label: { show: true, position: 'right', fontSize: 13, formatter: p => [`${p.name}: ${p.value}`, p.data.note].filter(Boolean).join('\n') },
+      data: [{ name: 'Записано на ОУ', value: r.rec, itemStyle: { color: BLUE } }, { name: 'Пришло на ОУ', value: r.came, note: `${P(r.att)} от записавшихся`, itemStyle: { color: '#73c0de' } }, { name: 'Набор', value: r.enr, note: `${P(r.conv)} от пришедших`, itemStyle: { color: GREEN } }] }] });
+  def('c_ns', hbar(ns.map(x => x[0]), [{ type: 'bar', name: 'Лидов', data: ns.map(x => x[1]), label: { show: true, position: 'right', formatter: p => `${p.value} · ${P(p.value / nsTot)}` } }], { grid: { left: 10, right: 80, top: 10, bottom: 10, containLabel: true } }));
   const avgAtt = Math.round((r.att || 0) * 100);
-  def('c_attc', hbar(cr.map(c => c.name), [], { xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } },
-    series: [{ type: 'bar', data: cr.map(c => hl(c.name, 'course', Math.round(c.att * 100))), label: { show: true, position: 'right', formatter: '{c}%' }, markLine: { symbol: 'none', data: [{ xAxis: avgAtt }], label: { formatter: 'среднее {c}%' } } }] }),
-    p => setFilter('course', p.name));
-  const dl = Object.entries(RES.X.dzLoss).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  def('c_dzl', hbar(dl.map(x => x[0]), dl.map(x => x[1]), { grid: { left: 10, right: 40, top: 0, bottom: 0, containLabel: true } }));
-  const LC = RES.X.lossCourse[ST.lossGroup], cs = Object.keys(LC), cT = {}, rT = {};
-  cs.forEach(c => { cT[c] = 0; Object.entries(LC[c]).forEach(([k, v]) => { rT[k] = (rT[k] || 0) + v; cT[c] += v; }); });
-  cs.sort((a, b) => cT[b] - cT[a]); const rs = Object.keys(rT).sort((a, b) => rT[b] - rT[a]);
-  const data = []; cs.forEach((c, y) => rs.forEach((k, x) => { const v = LC[c][k]; if (v) data.push([x, y, v]); }));
-  def('c_heat', { tooltip: { formatter: p => `${cs[p.data[1]]}<br>${rs[p.data[0]]}: <b>${p.data[2]}</b> (${P(ratio(p.data[2], cT[cs[p.data[1]]]))} внутри курса)` },
-    grid: { left: 10, right: 20, top: 10, bottom: 70, containLabel: true }, xAxis: { type: 'category', data: rs, axisLabel: { rotate: 35, interval: 0, width: 150, overflow: 'truncate' }, splitArea: { show: true } },
-    yAxis: { type: 'category', inverse: true, data: cs, splitArea: { show: true } }, visualMap: { min: 0, max: Math.max(1, ...data.map(d => d[2])), calculable: true, orient: 'horizontal', left: 'center', bottom: 0 },
-    series: [{ type: 'heatmap', data, label: { show: true } }] }, p => p.data && setFilter('course', cs[p.data[1]]), Math.max(280, cs.length * 30 + 170));
+  def('c_attc', hbar(cr.map(c => c.name), [{ type: 'bar', name: 'Доходимость ОУ', data: cr.map(c => hl(c.name, 'course', Math.round(c.att * 100))), label: { show: true, position: 'right', formatter: '{c}%' },
+    markLine: { symbol: 'none', data: [{ xAxis: avgAtt }], label: { formatter: 'среднее {c}%' } } }], { xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } } }), p => setFilter('course', p.name));
+  def('c_dzl', hbar(dzl.slice(0, 5).map(x => x[0]), [{ type: 'bar', name: 'Отказов', data: dzl.slice(0, 5).map(x => x[1]), itemStyle: { color: RED }, label: { show: true, position: 'right' } }], { grid: { left: 10, right: 40, top: 0, bottom: 0, containLabel: true } }));
+  def('c_lcc', hbar(courses.map(x => x[0]), [{ type: 'bar', name: 'Отказов', data: courses.map(([c, v]) => c === sel ? { value: v, itemStyle: { color: RED } } : v), label: { show: true, position: 'right' } }], { dataZoom: [] }),
+    p => { ST.lossCourse = ST.lossCourse === p.name ? null : p.name; render(); });
+  def('c_lcr', hbar(rsn.map(x => x[0]), [{ type: 'bar', name: 'Отказов', data: rsn.map(x => x[1]), label: { show: true, position: 'right', formatter: p => `${p.value} · ${P(p.value / rTot)}` } }], { dataZoom: [], grid: { left: 10, right: 80, top: 10, bottom: 10, containLabel: true } }));
   return h;
 }
 
 /* ---------- Звонки ---------- */
 function pageCalls() {
   const r = row('', RES), SC = RES.X.stageCalls, sts = Object.keys(SC).map(Number).sort((a, b) => a - b);
-  let h = `<div class="kgrid">${kpi('Звонков', I(r.calls))}${kpi('Результативных', I(RES.eff))}${kpi('Дозвон', P(r.ansRate))}${kpi('Звонков на лида', N(r.callsPerLead))}
-    ${kpi('Средний разговор', SEC(r.avgDur))}${kpi('Пропущено входящих', I(r.inMissed))}</div><div class="grid">`;
-  h += chartCard('c_stc', 'Звонки по этапам воронки', '<b>Что искать:</b> этап с большим числом звонков на лида и низким дозвоном — там менеджеры тратят время впустую.', 'звонки: статус лида в момент звонка (пишется при получении вебхука), duration', 400, 's12');
-  h += chartCard('c_dur', 'Средняя длительность разговора по этапам', '<b>Что искать:</b> слишком короткие разговоры на дожиме — менеджер не работает с возражениями, а просто «напоминает».', 'звонки: статус в момент звонка, duration > 0', 360, 's5');
-  h += chartCard('c_heatc', 'Когда звоним: день недели × час', '<b>Что искать:</b> часы с низким дозвоном (в подсказке) — в это время лиды не берут трубку.', 'звонки: created_at, duration', 360, 's7');
+  const callsTot = sts.reduce((s, x) => s + SC[x].calls, 0);
+  let h = `<div class="kgrid">${[['Звонков', I(r.calls), 'Все звонки за период: входящие и исходящие.'], ['Результативных', I(RES.eff), GL['Результативный звонок']], ['Дозвон', P(r.ansRate), GL['Дозвон']],
+    ['Звонков на лида', N(r.callsPerLead), KPI_TIPS['Звонков на лида']], ['Средний разговор', SEC(r.avgDur), 'Средняя длительность состоявшегося разговора, минуты:секунды.'], ['Пропущено входящих', I(r.inMissed), 'Лид сам позвонил, но ему не ответили.']]
+    .map(([l, v, t]) => `<div class="kpi glass" title="${esc(t)}"><div class="k-l">${l}</div><div class="k-v">${v}</div></div>`).join('')}</div><div class="grid">`;
+  // 1. звонки по этапам
+  const top = sts.slice().sort((a, b) => SC[b].calls - SC[a].calls)[0];
+  const worst = sts.filter(s => SC[s].calls >= 30).sort((a, b) => SC[a].ans / SC[a].calls - SC[b].ans / SC[b].calls)[0];
+  const t1 = callsTot ? `больше всего звонков на этапе ${q(STATUSES[top])}: ${I(SC[top].calls)} (${P(SC[top].calls / callsTot)} всех звонков), в среднем ${N(SC[top].calls / SC[top].leads.size)} на лида.${worst != null ? (worst === top ? ` Там же хуже всего дозваниваемся — ${P(SC[worst].ans / SC[worst].calls)}.` : ` Хуже всего дозваниваемся на этапе ${q(STATUSES[worst])} — ${P(SC[worst].ans / SC[worst].calls)}.`) : ''}` : NODATA;
+  h += card('c_stc', 'На каком этапе сколько звоним', 'полоса — этап воронки, на котором был лид во время звонка. Синяя часть — разговор состоялся, жёлтая — не дозвонились. Справа — звонков на одного лида.', t1,
+    'звонки: статус лида в момент звонка (пишется при получении вебхука), duration', 480, 's7');
+  // 2. длительность
+  const dur = sts.filter(s => SC[s].ans >= 10).map(s => [s, SC[s].dur / SC[s].ans]).sort((a, b) => b[1] - a[1]);
+  const t2 = dur.length >= 2 ? `дольше всего говорим на этапе ${q(STATUSES[dur[0][0]])} (${SEC(dur[0][1])}), короче всего — на ${q(STATUSES[dur[dur.length - 1][0]])} (${SEC(dur[dur.length - 1][1])}).` : NODATA;
+  h += card('c_dur', 'Сколько длится разговор на каждом этапе', 'полоса — средняя длительность состоявшегося разговора, минуты:секунды.', t2, 'звонки: статус в момент звонка, duration > 0', 480, 's5');
+  // 3. часы и дни
+  const byH = Array.from({ length: 15 }, (_, i) => i + 8).map(hh => { let c = 0, a = 0; RES.X.heat.forEach(d => { c += d[hh][0]; a += d[hh][1]; }); return [hh, c, a]; });
+  const byD = RES.X.heat.map((d, i) => { let c = 0, a = 0; d.forEach(x => { c += x[0]; a += x[1]; }); return [i, c, a]; });
+  const okH = byH.filter(x => x[1] >= 20).sort((a, b) => b[2] / b[1] - a[2] / a[1]), okD = byD.filter(x => x[1] >= 20).sort((a, b) => b[2] / b[1] - a[2] / a[1]);
+  const t3 = okH.length >= 2 ? `лучше всего берут трубку в ${pad(okH[0][0])}:00 (${P(okH[0][2] / okH[0][1])} дозвона), хуже всего — в ${pad(okH[okH.length - 1][0])}:00 (${P(okH[okH.length - 1][2] / okH[okH.length - 1][1])}).` : NODATA;
+  const t4 = okD.length >= 2 ? `лучший день для звонков — ${DAYS[okD[0][0]]} (${P(okD[0][2] / okD[0][1])} дозвона), худший — ${DAYS[okD[okD.length - 1][0]]} (${P(okD[okD.length - 1][2] / okD[okD.length - 1][1])}).` : NODATA;
+  h += card('c_hours', 'В какое время лиды лучше берут трубку', 'столбец — час дня, высота — процент звонков, которые закончились разговором. Пунктир — среднее. Число звонков — в подсказке.', t3, 'звонки: created_at, duration', 340, 's7');
+  h += card('c_days', 'В какой день лучше звонить', 'столбец — день недели, высота — процент звонков, которые закончились разговором.', t4, 'звонки: created_at, duration', 340, 's5');
   h += `</div>`;
-  def('c_stc', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: 10, containLabel: true },
-    xAxis: { type: 'category', data: sts.map(s => STATUSES[s]), axisLabel: { interval: 0, rotate: 30 } }, yAxis: [{ type: 'value', name: 'звонков' }, { type: 'value', name: 'на лида' }],
-    series: [{ name: 'Дозвонились', type: 'bar', stack: 'c', data: sts.map(s => SC[s].ans) }, { name: 'Не дозвонились', type: 'bar', stack: 'c', data: sts.map(s => SC[s].calls - SC[s].ans) },
-      { name: 'Звонков на лида', type: 'line', yAxisIndex: 1, data: sts.map(s => Math.round(SC[s].calls / SC[s].leads.size * 10) / 10) }] });
-  const dv = sts.map(s => SC[s].ans ? Math.round(SC[s].dur / SC[s].ans) : 0);
-  def('c_dur', hbar(sts.map(s => STATUSES[s]), dv, { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => SEC(v) }, series: [{ type: 'bar', data: dv, label: { show: true, position: 'right', formatter: p => SEC(p.value) } }] }));
-  const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], hrs = Array.from({ length: 15 }, (_, i) => i + 8), hd = [];
-  days.forEach((d, y) => hrs.forEach((hh, x) => { const c = RES.X.heat[y][hh]; hd.push([x, y, c[0], c[0] ? Math.round(c[1] / c[0] * 100) : 0]); }));
-  def('c_heatc', { tooltip: { formatter: p => `${days[p.data[1]]}, ${pad(hrs[p.data[0]])}:00<br>Звонков: <b>${p.data[2]}</b><br>Дозвон: <b>${p.data[3]}%</b>` }, grid: { left: 10, right: 20, top: 10, bottom: 60, containLabel: true },
-    xAxis: { type: 'category', data: hrs.map(x => pad(x) + ':00'), splitArea: { show: true } }, yAxis: { type: 'category', data: days, splitArea: { show: true } },
-    visualMap: { min: 0, max: Math.max(1, ...hd.map(d => d[2])), calculable: true, orient: 'horizontal', left: 'center', bottom: 0, dimension: 2 }, series: [{ type: 'heatmap', data: hd, label: { show: true } }] });
+  def('c_stc', hbar(sts.map(s => STATUSES[s]), [
+    { name: 'Дозвонились', type: 'bar', stack: 'c', data: sts.map(s => SC[s].ans), itemStyle: { color: BLUE } },
+    { name: 'Не дозвонились', type: 'bar', stack: 'c', data: sts.map(s => SC[s].calls - SC[s].ans), itemStyle: { color: YELLOW }, label: { show: true, position: 'right', formatter: p => `${N(SC[sts[p.dataIndex]].calls / SC[sts[p.dataIndex]].leads.size)} на лида` } }],
+    { legend: { top: 0 }, grid: { left: 10, right: 90, top: 34, bottom: 10, containLabel: true }, dataZoom: [] }));
+  def('c_dur', hbar(sts.map(s => STATUSES[s]), [{ type: 'bar', name: 'Средний разговор', data: sts.map(s => SC[s].ans ? Math.round(SC[s].dur / SC[s].ans) : 0), label: { show: true, position: 'right', formatter: p => SEC(p.value) } }],
+    { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => SEC(v) }, dataZoom: [] }));
+  const avgAns = Math.round((r.ansRate || 0) * 100);
+  const vbar = (names, rows) => ({ tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => `${ps[0].name}<br>Дозвон: <b>${ps[0].value}%</b><br>Звонков: ${rows[ps[0].dataIndex][1]}` },
+    grid: { left: 10, right: 10, top: 20, bottom: 10, containLabel: true }, xAxis: { type: 'category', data: names }, yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } },
+    series: [{ type: 'bar', name: 'Дозвон', data: rows.map(x => x[1] ? Math.round(x[2] / x[1] * 100) : 0), label: { show: true, position: 'top', formatter: '{c}%' }, markLine: { symbol: 'none', data: [{ yAxis: avgAns }], label: { formatter: 'среднее {c}%' } } }] });
+  def('c_hours', vbar(byH.map(x => pad(x[0]) + ':00'), byH));
+  def('c_days', vbar(DAYS_S, byD));
   return h;
 }
 
 /* ---------- таблицы ---------- */
 function table(id, cols, rows, defSort, opt) {
   opt = opt || {};
-  const st = ST.sort[id] || { k: defSort, d: -1 }, q = (ST.q[id] || '').toLowerCase();
-  const rs = rows.filter(r => !q || r.name.toLowerCase().includes(q));
+  const full = !!ST.full[id], show = cols.filter(c => full || !c.x);
+  const st = ST.sort[id] || { k: defSort, d: -1 }, qs = (ST.q[id] || '').toLowerCase();
+  const rs = rows.filter(r => !qs || r.name.toLowerCase().includes(qs));
   rs.sort((a, b) => { const x = a[st.k], y = b[st.k]; if (typeof x === 'string') return st.d * x.localeCompare(y, 'ru'); return st.d * ((x == null ? -1e9 : x) - (y == null ? -1e9 : y)); });
   const avg = opt.avg || {};
   const cell = (c, r) => {
@@ -612,29 +744,44 @@ function table(id, cols, rows, defSort, opt) {
     if (c.t === 'p') return P(v); if (c.t === 's') return SEC(v); if (c.t === 'n') return N(v);
     return I(v);
   };
-  return `<div class="tbl-tools"><input class="search" placeholder="Поиск" data-q="${id}" value="${esc(ST.q[id] || '')}"><span class="muted">${rs.length} ${plural(rs.length, 'строка', 'строки', 'строк')} · нажмите на заголовок для сортировки${opt.click ? ', на строку — для фильтра' : ''}</span></div>
-    <div class="tbl-wrap" style="max-height:${opt.max || 560}px;overflow:auto"><table><thead><tr>${cols.map(c => `<th data-sort="${id}:${c.k}">${c.l}${st.k === c.k ? (st.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${rs.map(r => `<tr class="${opt.active === r.name ? 'act' : ''}" ${opt.click ? `data-filter="${opt.click}:${esc(r.name)}"` : ''}>${cols.map(c => `<td>${c.k === 'name' ? '<b>' + esc(r.name) + '</b>' : cell(c, r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tbl-tools"><input class="search" placeholder="Поиск" data-q="${id}" value="${esc(ST.q[id] || '')}">
+    <div class="seg"><button class="${full ? '' : 'on'}" data-full="${id}:0">Основные показатели</button><button class="${full ? 'on' : ''}" data-full="${id}:1">Все показатели</button></div>
+    <span class="muted">${rs.length} ${plural(rs.length, 'строка', 'строки', 'строк')}</span></div>
+    <div class="tbl-wrap" style="max-height:${opt.max || 560}px;overflow:auto"><table><thead><tr>${show.map(c => `<th data-sort="${id}:${c.k}" title="${esc(GL[c.l] || '')}">${c.l}${st.k === c.k ? (st.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+    <tbody>${rs.map(r => `<tr class="${opt.active === r.name ? 'act' : ''}" ${opt.click ? `data-filter="${opt.click}:${esc(r.name)}"` : ''}>${show.map(c => `<td>${c.k === 'name' ? '<b>' + esc(r.name) + '</b>' : cell(c, r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+const TABLE_HOW = 'строка — один объект, столбцы — показатели. Красным — заметно хуже среднего по отделу, зелёным — заметно лучше. Нажмите на заголовок, чтобы отсортировать, на строку — чтобы посмотреть весь дашборд только по ней.';
 
 /* ---------- Менеджеры ---------- */
 function pageManagers() {
   const rows = Object.entries(RES.groups.manager).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec || r.calls), t = row('', RES);
-  let h = kpis() + `<div class="grid">`;
-  h += `<section class="card glass s12"><h3>Сводка по менеджерам</h3><p class="why"><b>Что искать:</b> красные значения — хуже среднего по отделу больше чем на 10 п.п., зелёные — лучше.</p>${table('t_mgr', [
-    { k: 'name', l: 'Менеджер' }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qualRate', l: 'Квал %', t: 'p' }, { k: 'never', l: 'Лидов без звонка', t: 'p' }, { k: 'rec', l: 'Записано на ОУ' },
-    { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'came', l: 'Пришло на ОУ' }, { k: 'dz', l: 'Дожимали' }, { k: 'dzConv', l: 'Конверсия дожима', t: 'bar' }, { k: 'enr', l: 'Набор' },
-    { k: 'wonQual', l: 'Набор от квал', t: 'bar' }, { k: 'conv', l: 'ОУ → набор', t: 'bar' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }, { k: 'calls', l: 'Звонков' }, { k: 'callsPerLead', l: 'Звонков на лида', t: 'n' },
-    { k: 'ansRate', l: 'Дозвон', t: 'p' }, { k: 'avgDur', l: 'Средний разговор', t: 's' }, { k: 'inMissed', l: 'Пропущено входящих' }, { k: 'open', l: 'Открытых лидов' }],
-    rows, 'enr', { click: 'manager', active: ST.f.manager, avg: { att: t.att, dzConv: t.dzConv, conv: t.conv, wonQual: t.wonQual } })}</section>`;
-  h += chartCard('c_msc', 'Набор от квал × звонков на лида', '<b>Что искать:</b> правый нижний угол — много звонков, мало набора (звонят, но не доводят до набора). Левый верхний — эффективные. Размер точки — число квал лидов.', 'квал лиды, созданные в периоде, и сколько из них сейчас в «Наборе»; звонки в периоде', 460, 's12');
-  h += `</div>`;
+  let h = kpis(['Пришло лидов', 'Квал', 'Набор', 'Набор от квал', 'Звонков на лида', 'Дозвон']) + `<div class="grid">`;
   const sc = rows.filter(r => r.qual >= 5 && r.callsPerLead != null);
-  def('c_msc', { tooltip: { formatter: p => `<b>${p.data[3]}</b><br>Звонков на лида: ${p.data[0]}<br>Набор от квал: ${p.data[1]}%<br>Квал лидов: ${p.data[2]}` }, grid: { left: 10, right: 30, top: 30, bottom: 30, containLabel: true },
-    xAxis: { type: 'value', name: 'звонков на лида', nameLocation: 'middle', nameGap: 26, scale: true }, yAxis: { type: 'value', name: 'набор от квал, %' },
-    series: [{ type: 'scatter', data: sc.map(r => [Math.round(r.callsPerLead * 10) / 10, Math.round((r.wonQual || 0) * 100), r.qual, r.name]), symbolSize: d => Math.max(8, Math.sqrt(d[2]) * 4),
-      itemStyle: { color: p => p.data[3] === ST.f.manager ? '#ee6666' : '#5470c6', opacity: .8 }, label: { show: true, position: 'top', formatter: p => p.data[3], fontSize: 10 },
-      markLine: { symbol: 'none', data: [{ yAxis: Math.round((t.wonQual || 0) * 100) }, { xAxis: Math.round((t.callsPerLead || 0) * 10) / 10 }], label: { formatter: 'среднее' } } }] }, p => p.data && setFilter('manager', p.data[3]));
+  const bw = t.qual >= 30 ? bestWorst(rows.filter(r => r.qual >= 10), 'wonQual') : null;
+  const t1 = bw ? `лучше всех доводит до набора ${bw[0].name}: ${P(bw[0].wonQual)} подходящих лидов в наборе при ${N(bw[0].callsPerLead)} звонка на лида. Слабее всех — ${bw[1].name}: ${P(bw[1].wonQual)} при ${N(bw[1].callsPerLead)}. В среднем по отделу — ${P(t.wonQual)}.` : NODATA;
+  h += card('c_msc', 'Кто из менеджеров лучше доводит лидов до набора', 'точка — менеджер. Чем выше точка, тем больше подходящих лидов дошли до набора. Чем правее, тем больше звонков он делает на одного лида. Зелёная зона — мало звонков и много набора, красная — много звонков и мало набора. Пунктиры — среднее по отделу.', t1,
+    'квал лиды, созданные в периоде, и сколько из них сейчас в «Наборе»; звонки в периоде', 480, 's12');
+  h += `<section class="card glass s12">${head('Все менеджеры в одной таблице', TABLE_HOW, '', '')}${table('t_mgr', [
+    { k: 'name', l: 'Менеджер' }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qualRate', l: 'Квал %', t: 'p' }, { k: 'never', l: 'Лидов без звонка', t: 'p', x: 1 }, { k: 'rec', l: 'Записано на ОУ' },
+    { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'came', l: 'Пришло на ОУ', x: 1 }, { k: 'dz', l: 'Дожимали', x: 1 }, { k: 'dzConv', l: 'Конверсия дожима', t: 'bar', x: 1 }, { k: 'enr', l: 'Набор' },
+    { k: 'wonQual', l: 'Набор от квал', t: 'bar' }, { k: 'conv', l: 'ОУ → набор', t: 'bar', x: 1 }, { k: 'thr', l: 'Сквозная конверсия', t: 'p', x: 1 }, { k: 'calls', l: 'Звонков', x: 1 },
+    { k: 'callsPerLead', l: 'Звонков на лида', t: 'n' }, { k: 'ansRate', l: 'Дозвон', t: 'p' }, { k: 'avgDur', l: 'Средний разговор', t: 's', x: 1 }, { k: 'inMissed', l: 'Пропущено входящих', x: 1 }, { k: 'open', l: 'Открытых лидов', x: 1 }],
+    rows, 'enr', { click: 'manager', active: ST.f.manager, avg: { att: t.att, dzConv: t.dzConv, conv: t.conv, wonQual: t.wonQual } })}</section></div>`;
+  // точечная диаграмма с понятными зонами
+  const pts = sc.map(r => [Math.round(r.callsPerLead * 10) / 10, Math.round((r.wonQual || 0) * 100), r.qual, r.name]);
+  const ax = Math.round((t.callsPerLead || 0) * 10) / 10, ay = Math.round((t.wonQual || 0) * 100);
+  const xs = pts.map(p => p[0]).concat(ax), ys = pts.map(p => p[1]).concat(ay);
+  const xMin = Math.max(0, Math.floor((Math.min(...xs) - .3) * 2) / 2), xMax = Math.ceil((Math.max(...xs) + .3) * 2) / 2, yMax = Math.ceil((Math.max(...ys) + 4) / 5) * 5;
+  def('c_msc', { tooltip: { formatter: p => p.seriesType === 'scatter' && p.data ? `<b>${p.data[3]}</b><br>Звонков на лида: ${N(p.data[0])}<br>Набор от квал: ${p.data[1]}%<br>Подходящих лидов: ${p.data[2]}` : '' },
+    grid: { left: 10, right: 30, top: 30, bottom: 36, containLabel: true },
+    xAxis: { type: 'value', name: 'Звонков на одного лида →', nameLocation: 'middle', nameGap: 28, min: xMin, max: xMax }, yAxis: { type: 'value', name: '↑ Набор от квал, %', min: 0, max: yMax },
+    series: [{ type: 'scatter', data: pts, symbolSize: d => Math.max(10, Math.sqrt(d[2]) * 3.5), itemStyle: { color: p => p.data[3] === ST.f.manager ? RED : BLUE, opacity: .85 },
+      label: { show: true, position: 'top', formatter: p => p.data[3], fontSize: 11 }, labelLayout: { hideOverlap: true },
+      markLine: { symbol: 'none', silent: true, data: [{ yAxis: ay }, { xAxis: ax }], label: { formatter: 'среднее' } },
+      markArea: { silent: true, label: { color: '#888', fontSize: 12 }, data: [
+        [{ name: 'Мало звонков — много набора', xAxis: xMin, yAxis: ay, itemStyle: { color: 'rgba(145,204,117,.14)' }, label: { position: 'insideTopLeft' } }, { xAxis: ax, yAxis: yMax }],
+        [{ name: 'Много звонков — мало набора', xAxis: ax, yAxis: 0, itemStyle: { color: 'rgba(238,102,102,.12)' }, label: { position: 'insideBottomRight' } }, { xAxis: xMax, yAxis: ay }]] } }] },
+    p => p.data && p.seriesType === 'scatter' && setFilter('manager', p.data[3]));
   return h;
 }
 
@@ -642,55 +789,68 @@ function pageManagers() {
 function pageSources() {
   const cut = ST.srcCut, rows = Object.entries(RES.groups[cut]).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec), t = row('', RES);
   const lbl = { source: 'Источник', cabinet: 'Рекламный кабинет', campaign: 'Кампания' }[cut];
-  const metrics = { leads: 'Лидов', qualRate: 'Квал %', invRate: 'Дошли до записи на ОУ', att: 'Доходимость ОУ', thr: 'Сквозная конверсия', enr: 'Набор' };
-  const m = ST.srcMetric, isP = ['qualRate', 'invRate', 'att', 'thr'].includes(m);
-  let h = kpis() + `<div class="grid"><section class="card glass s12" style="padding-bottom:16px"><div class="row" style="margin:0"><div class="seg">${[['source', 'Источники'], ['cabinet', 'Рекламные кабинеты'], ['campaign', 'Кампании']].map(([k, v]) => `<button class="${cut === k ? 'on' : ''}" data-set="srcCut:${k}">${v}</button>`).join('')}</div></div></section>`;
-  h += chartCard('c_sq', `Лиды и доля квала · ${lbl}`, '<b>Что искать:</b> высокий столбец с низкой линией — много лидов, но мало квала. Кандидаты на отключение или перенастройку.', 'Дата создания, Источник / UTM, Текущий статус, Loss reason', 420, 's12');
-  h += chartCard('c_srank', 'Рейтинг · ' + metrics[m], isP ? 'Только строки от 15 лидов (доходимость ОУ и сквозная конверсия — от 5 записанных на ОУ). Нажмите на столбец, чтобы отфильтровать дашборд.' : 'Нажмите на столбец, чтобы отфильтровать дашборд.', 'Источник, Рекламный кабинет, utm_campaign и поля воронки', 460, 's5',
-    `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="srcMetric:${k}">${v}</button>`).join('')}</div></div>`);
-  h += `<section class="card glass s7"><h3>Таблица · ${lbl}</h3><p class="why"><b>Что искать:</b> строки, где «Квал» и «Дошли до записи» заметно ниже среднего: реклама приводит не тех людей.</p>${table('t_src_' + cut, [
-    { k: 'name', l: lbl }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи на ОУ', t: 'bar' },
-    { k: 'rec', l: 'Записано на ОУ' }, { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'came', l: 'Пришло на ОУ' }, { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → набор', t: 'p' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }],
-    rows, 'leads', { click: cut, active: ST.f[cut], avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att }, max: 420 })}</section></div>`;
-  const sq = rows.filter(r => r.leads > 0).sort((a, b) => b.leads - a.leads), many = sq.length > 14;
-  def('c_sq', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: many ? 50 : 10, containLabel: true },
-    xAxis: { type: 'category', data: sq.map(r => r.name), axisLabel: { interval: 0, rotate: 30, width: 130, overflow: 'truncate' } },
-    yAxis: [{ type: 'value', name: 'лидов' }, { type: 'value', name: 'квал', max: 100, axisLabel: { formatter: '{value}%' } }],
-    dataZoom: many ? [{ type: 'slider', xAxisIndex: 0, startValue: 0, endValue: 13, bottom: 4 }, { type: 'inside', xAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [],
-    series: [{ name: 'Квал', type: 'bar', stack: 'q', data: sq.map(r => r.qual) }, { name: 'Неквал', type: 'bar', stack: 'q', data: sq.map(r => r.leads - r.qual), label: { show: true, position: 'top', formatter: p => sq[p.dataIndex].leads } },
-      { name: 'Квал %', type: 'line', yAxisIndex: 1, data: sq.map(r => Math.round((r.qualRate || 0) * 100)), label: { show: true, formatter: '{c}%' }, markLine: { symbol: 'none', data: [{ yAxis: Math.round((t.qualRate || 0) * 100) }], label: { formatter: 'среднее {c}%' } } }] },
-    p => setFilter(cut, p.name));
+  const lblMany = { source: 'источник', cabinet: 'рекламный кабинет', campaign: 'кампания' }[cut];
+  const metrics = { leads: 'Пришло лидов', qualRate: 'Квал %', att: 'Доходимость ОУ', thr: 'Сквозная конверсия', enr: 'Набор' };
+  const m = ST.srcMetric in metrics ? ST.srcMetric : 'thr', isP = ['qualRate', 'att', 'thr'].includes(m);
+  let h = kpis(['Пришло лидов', 'Квал', 'Неквал', 'Квал %', 'Записано на ОУ', 'Набор']) +
+    `<div class="row" style="margin:0 0 14px"><span class="muted" style="font-size:14px">Смотреть по:</span><div class="seg">${[['source', 'Источникам'], ['cabinet', 'Рекламным кабинетам'], ['campaign', 'Кампаниям']].map(([k, v]) => `<button class="${cut === k ? 'on' : ''}" data-set="srcCut:${k}">${v}</button>`).join('')}</div></div><div class="grid">`;
+  // 1. лиды и квал
+  const sq = rows.filter(r => r.leads > 0).sort((a, b) => b.leads - a.leads);
+  const low = rows.filter(r => r.leads >= 15 && r.name !== 'без UTM').sort((a, b) => a.qualRate - b.qualRate)[0];
+  const t1 = sq.length ? `больше всего лидов даёт ${q(sq[0].name)}: ${I(sq[0].leads)}, из них подходящих ${P(sq[0].qualRate)}.${low ? ` Меньше всего подходящих у ${q(low.name)}: ${P(low.qualRate)} из ${I(low.leads)} лидов.` : ''} В среднем подходящих — ${P(t.qualRate)}.` : NODATA;
+  h += card('c_sq', `Сколько лидов приводит каждый ${lblMany} и сколько из них подходят`, 'полоса — все лиды. Синяя часть — подходящие (квал), серая — неподходящие. Справа — сколько всего и процент подходящих. Длинный список прокручивается.', t1,
+    'Дата создания, Источник / UTM, Текущий статус, Loss reason', 480, 's6');
+  // 2. рейтинг
   const rk = rows.filter(r => r[m] != null && (!isP || (['att', 'thr'].includes(m) ? r.rec >= 5 : r.leads >= 15))).sort((a, b) => b[m] - a[m]);
-  const val = r => isP ? Math.round(r[m] * 100) : r[m];
-  def('c_srank', hbar(rk.map(r => r.name), [], { xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } },
-    series: [{ type: 'bar', data: rk.map(r => hl(r.name, cut, val(r))), label: { show: true, position: 'right', formatter: isP ? '{c}%' : '{c}' } }] }), p => setFilter(cut, p.name));
+  const fmt = v => isP ? P(v) : I(v);
+  const t2 = rk.length >= 2 ? `лучший по показателю ${q(metrics[m])} — ${q(rk[0].name)} (${fmt(rk[0][m])}), худший — ${q(rk[rk.length - 1].name)} (${fmt(rk[rk.length - 1][m])}).` : NODATA;
+  h += card('c_srank', 'Рейтинг: кто лучше по выбранному показателю', `выберите показатель. Полосы идут от лучшего к худшему.${isP ? ' Маленькие источники (меньше 15 лидов или 5 записавшихся) не показываются, чтобы не искажать рейтинг.' : ''}`, t2,
+    'Источник, Рекламный кабинет, utm_campaign и поля воронки', 480, 's6',
+    `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="srcMetric:${k}">${v}</button>`).join('')}</div></div>`);
+  h += `<section class="card glass s12">${head(`Таблица: ${lbl.toLowerCase()} целиком`, TABLE_HOW, '', '')}${table('t_src_' + cut, [
+    { k: 'name', l: lbl }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи на ОУ', t: 'bar', x: 1 },
+    { k: 'rec', l: 'Записано на ОУ' }, { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'came', l: 'Пришло на ОУ', x: 1 }, { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → набор', t: 'p', x: 1 }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }],
+    rows, 'leads', { click: cut, active: ST.f[cut], avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att }, max: 460 })}</section></div>`;
+  def('c_sq', hbar(sq.map(r => r.name), [
+    { name: 'Квал', type: 'bar', stack: 'q', data: sq.map(r => r.qual), itemStyle: { color: BLUE } },
+    { name: 'Неквал', type: 'bar', stack: 'q', data: sq.map(r => r.leads - r.qual), itemStyle: { color: GREY }, label: { show: true, position: 'right', formatter: p => `${I(sq[p.dataIndex].leads)} · ${P(sq[p.dataIndex].qualRate)} квал` } }],
+    { legend: { top: 0 }, grid: { left: 10, right: sq.length > 12 ? 130 : 110, top: 34, bottom: 10, containLabel: true } }), p => setFilter(cut, p.name));
+  def('c_srank', hbar(rk.map(r => r.name), [{ type: 'bar', name: metrics[m], data: rk.map(r => hl(r.name, cut, isP ? Math.round(r[m] * 100) : r[m])), label: { show: true, position: 'right', formatter: isP ? '{c}%' : '{c}' } }],
+    { xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } } }), p => setFilter(cut, p.name));
   return h;
 }
 
 /* ---------- Курсы ---------- */
 function pageCourses() {
   const rows = Object.entries(RES.groups.course).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec), t = row('', RES);
-  const metrics = { att: 'Доходимость ОУ', nwRate: 'Не предупредил', conv: 'ОУ → набор', thr: 'Сквозная конверсия', dzConv: 'Конверсия дожима', qualRate: 'Квал %', enr: 'Набор' };
-  const m = ST.courseMetric, isP = m !== 'enr';
-  let h = kpis() + `<div class="grid">`;
-  h += chartCard('c_crank', 'Рейтинг курсов', '<b>Что искать:</b> курсы далеко от линии среднего. Сравните с причинами отказа по курсу на странице «Воронка и ОУ».', 'Курсы и поля воронки', 480, 's6',
-    `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="courseMetric:${k}">${v}</button>`).join('')}</div></div>`);
-  h += chartCard('c_cflow', 'Что сейчас с лидами каждого курса', '<b>Что искать:</b> на каком шаге курс теряет больше других. Лиды, созданные в периоде.', 'Дата ОУ, Open lesson visited, Текущий статус', 480, 's6');
-  h += `<section class="card glass s12"><h3>Сводка по курсам</h3><p class="why"><b>Что искать:</b> сравнение курсов на одних и тех же показателях. Нажмите на строку, чтобы отфильтровать весь дашборд.</p>${table('t_crs', [
-    { k: 'name', l: 'Курс' }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи на ОУ', t: 'bar' }, { k: 'rec', l: 'Записано на ОУ' },
-    { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'nwRate', l: 'Не предупредил', t: 'p' }, { k: 'came', l: 'Пришло на ОУ' }, { k: 'dz', l: 'Дожимали' }, { k: 'dzConv', l: 'Конверсия дожима', t: 'p' },
-    { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → набор', t: 'bar' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }, { k: 'noOu', l: 'Набор без ОУ' }], rows, 'leads',
-    { click: 'course', active: ST.f.course, avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att, conv: t.conv } })}</section></div>`;
+  const metrics = { att: 'Доходимость ОУ', conv: 'ОУ → набор', thr: 'Сквозная конверсия', dzConv: 'Конверсия дожима', qualRate: 'Квал %', nwRate: 'Не предупредил', enr: 'Набор' };
+  const m = ST.courseMetric in metrics ? ST.courseMetric : 'att', isP = m !== 'enr';
+  let h = kpis(['Пришло лидов', 'Записано на ОУ', 'Доходимость ОУ', 'Набор', 'ОУ → набор', 'Сквозная конверсия']) + `<div class="grid">`;
   const rk = rows.filter(r => r[m] != null && (m === 'qualRate' ? r.leads >= 10 : r.rec >= 5 || m === 'enr')).sort((a, b) => b[m] - a[m]);
-  const val = r => isP ? Math.round(r[m] * 100) : r[m];
-  def('c_crank', hbar(rk.map(r => r.name), [], { xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } },
-    series: [{ type: 'bar', data: rk.map(r => hl(r.name, 'course', val(r))), label: { show: true, position: 'right', formatter: isP ? '{c}%' : '{c}' },
-      markLine: isP && t[m] != null ? { symbol: 'none', data: [{ xAxis: Math.round(t[m] * 100) }], label: { formatter: 'среднее {c}%' } } : undefined }] }), p => setFilter('course', p.name));
+  const fmt = v => isP ? P(v) : I(v), inv = m === 'nwRate';
+  const t1 = rk.length >= 2 ? (inv ? `чаще всего не предупреждают о неявке на курсе ${q(rk[0].name)} (${P(rk[0][m])}), реже всего — на ${q(rk[rk.length - 1].name)} (${P(rk[rk.length - 1][m])}).`
+    : `лучший курс по показателю ${q(metrics[m])} — ${q(rk[0].name)} (${fmt(rk[0][m])}), худший — ${q(rk[rk.length - 1].name)} (${fmt(rk[rk.length - 1][m])}).${isP && t[m] != null ? ` В среднем — ${P(t[m])}.` : ''}`) : NODATA;
+  h += card('c_crank', 'Рейтинг курсов по выбранному показателю', 'выберите показатель. Полосы идут от большего к меньшему, пунктир — среднее по всем курсам.', t1, 'Курсы и поля воронки', 480, 's6',
+    `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="courseMetric:${k}">${v}</button>`).join('')}</div></div>`);
   const CR = RES.groups.course, cn = rows.filter(r => r.leads >= 5).sort((a, b) => b.leads - a.leads).map(r => r.name);
-  const fl = [['Набор', a => a.facts[7]], ['Пришёл, без набора', a => Math.max(0, a.facts[5] - a.facts[7])], ['Записан, не пришёл', a => Math.max(0, a.facts[4] - a.facts[5])], ['Без записи на ОУ', a => Math.max(0, a.facts[0] - a.facts[4])]];
+  const fl = [['Дошли до набора', a => a.facts[7], GREEN], ['Пришли, но пока без набора', a => Math.max(0, a.facts[5] - a.facts[7]), BLUE], ['Записались, но не пришли', a => Math.max(0, a.facts[4] - a.facts[5]), YELLOW], ['Не записались на ОУ', a => Math.max(0, a.facts[0] - a.facts[4]), GREY]];
+  const share = (c, i) => { const a = CR[c], tot = fl.reduce((s, x) => s + x[1](a), 0); return tot ? fl[i][1](a) / tot : 0; };
+  const bestWon = cn.slice().sort((a, b) => share(b, 0) - share(a, 0))[0], mostNo = cn.slice().sort((a, b) => share(b, 3) - share(a, 3))[0];
+  const cnTot = cn.reduce((s, c) => s + CR[c].leads, 0);
+  const t2 = cn.length >= 2 && cnTot >= 30 && share(bestWon, 0) > 0 ? `лучше всего доходят до набора лиды курса ${q(bestWon)}: ${P(share(bestWon, 0))}. Чаще всего не записываются на ОУ лиды курса ${q(mostNo)}: ${P(share(mostNo, 3))}.` : NODATA;
+  h += card('c_cflow', 'Что сейчас с лидами каждого курса', 'полоса — все лиды курса за период (100%). Зелёный — дошли до набора, синий — пришли на урок, жёлтый — записались, но не пришли, серый — не записались на урок.', t2,
+    'Дата ОУ, Open lesson visited, Текущий статус', 480, 's6');
+  h += `<section class="card glass s12">${head('Все курсы в одной таблице', TABLE_HOW, '', '')}${table('t_crs', [
+    { k: 'name', l: 'Курс' }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qual', l: 'Квал', x: 1 }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи на ОУ', t: 'bar', x: 1 }, { k: 'rec', l: 'Записано на ОУ' },
+    { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'nwRate', l: 'Не предупредил', t: 'p', x: 1 }, { k: 'came', l: 'Пришло на ОУ', x: 1 }, { k: 'dz', l: 'Дожимали', x: 1 }, { k: 'dzConv', l: 'Конверсия дожима', t: 'p', x: 1 },
+    { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → набор', t: 'bar' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }, { k: 'noOu', l: 'Набор без ОУ', x: 1 }], rows, 'leads',
+    { click: 'course', active: ST.f.course, avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att, conv: t.conv } })}</section></div>`;
+  def('c_crank', hbar(rk.map(r => r.name), [{ type: 'bar', name: metrics[m], data: rk.map(r => hl(r.name, 'course', isP ? Math.round(r[m] * 100) : r[m])), label: { show: true, position: 'right', formatter: isP ? '{c}%' : '{c}' },
+    markLine: isP && t[m] != null ? { symbol: 'none', data: [{ xAxis: Math.round(t[m] * 100) }], label: { formatter: 'среднее {c}%' } } : undefined }],
+    { xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } } }), p => setFilter('course', p.name));
   def('c_cflow', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => v + '%' }, legend: { top: 0 }, grid: { left: 10, right: 20, top: 34, bottom: 10, containLabel: true },
-    xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }, yAxis: { type: 'category', inverse: true, data: cn },
-    series: fl.map(([n, fn]) => ({ name: n, type: 'bar', stack: 'f', data: cn.map(c => { const a = CR[c], tot = fl.reduce((s, [, g]) => s + g(a), 0); return tot ? Math.round(fn(a) / tot * 100) : 0; }) })) }, p => setFilter('course', p.name));
+    xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }, yAxis: { type: 'category', inverse: true, data: cn, axisLabel: { width: 180, overflow: 'truncate' } },
+    series: fl.map(([n, , c], i) => ({ name: n, type: 'bar', stack: 'f', itemStyle: { color: c }, data: cn.map(x => Math.round(share(x, i) * 100)) })) }, p => setFilter('course', p.name));
   return h;
 }
 
@@ -705,11 +865,17 @@ function sheetFilters() {
 }
 function sheetSettings() {
   return `<div class="grab"></div><h2>Настройки</h2><p class="muted">Сохраняются в этом браузере.</p>
-    <div class="muted" style="margin-top:14px">ЗВОНКИ</div><div class="group"><label>Звонок результативный<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label>
-</div>
+    <div class="group"><label>Показывать, из каких полей считается каждый график<input type="checkbox" class="sw" data-src="1" ${ST.showSrc ? 'checked' : ''}></label></div>
+    <div class="muted" style="margin-top:14px">ЗВОНКИ</div><div class="group"><label>Звонок результативный<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label></div>
     <div class="muted" style="margin-top:14px">ПРИЧИНЫ ОТКАЗА = НЕКВАЛИФИЦИРОВАННЫЙ ЛИД</div>
     <div class="group">${LOSS_ALL.map(r => `<label>${esc(r)}<input type="checkbox" class="sw" data-nq="${esc(r)}" ${ST.nq.includes(r) ? 'checked' : ''}></label>`).join('')}</div>
+    <p class="muted">В отчёт всегда входят только лиды «Главной воронки», прошедшие валидацию.</p>
     <div class="row" style="justify-content:space-between;margin-top:14px"><button class="pill glass" data-nqreset="1">По умолчанию</button><button class="pill primary" data-close="1">Готово</button></div>`;
+}
+function sheetGlossary() {
+  return `<div class="grab"></div><h2>Словарь терминов</h2><p class="muted">Что значат слова на графиках и в таблицах.</p>
+    <div class="group gl">${GLOSS.map(([t, d]) => `<div class="gl-row"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="pill primary" data-close="1">Понятно</button></div>`;
 }
 
 /* ---------- главный рендер ---------- */
@@ -719,7 +885,7 @@ function render() {
   renderNav();
   const body = { overview: pageOverview, funnel: pageFunnel, calls: pageCalls, managers: pageManagers, sources: pageSources, courses: pageCourses }[ST.page]();
   document.getElementById('main').innerHTML = header() + body +
-    `<p class="foot">Демо-данные, посчитанные только из полей модели «Лид» и таблицы звонков. Воронка ОУ — по дате открытого урока в периоде; лиды, квал и статусы — по дате создания в периоде; звонки — по дате звонка. Открытые лиды и их давность — текущее состояние, независимо от периода.</p>`;
+    `<p class="foot">Демо-данные, посчитанные только из полей модели «Лид» и таблицы звонков. Путь через открытый урок считается по дате урока в выбранном периоде, лиды и их статусы — по дате создания, звонки — по дате звонка.</p>`;
   const theme = dark() ? 'dark' : null;
   DEFS.forEach(d => {
     const el = document.getElementById(d.id); if (!el) return;
@@ -731,18 +897,19 @@ function render() {
   });
 }
 function setFilter(k, v) { if (!v) return; ST.f[k] = ST.f[k] === v ? null : v; render(); }
-function openSheet(kind) { const sh = document.getElementById('sheet'); sh.innerHTML = kind === 'filters' ? sheetFilters() : sheetSettings(); document.getElementById('scrim').classList.add('open'); }
+function openSheet(kind) { const sh = document.getElementById('sheet'); sh.innerHTML = kind === 'filters' ? sheetFilters() : kind === 'glossary' ? sheetGlossary() : sheetSettings(); document.getElementById('scrim').classList.add('open'); }
 function closeSheet() { document.getElementById('scrim').classList.remove('open'); render(); }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-page],[data-sheet],[data-clear],[data-set],[data-sort],[data-filter],[data-close],[data-reset],[data-nqreset],[data-preset]');
+  const t = e.target.closest('[data-page],[data-sheet],[data-clear],[data-set],[data-sort],[data-filter],[data-close],[data-reset],[data-nqreset],[data-preset],[data-full]');
   if (!t) { if (e.target.id === 'scrim') closeSheet(); return; }
   const d = t.dataset;
   if (d.page) { ST.page = d.page; render(); scrollTo({ top: 0 }); }
   else if (d.preset) { const [a, b] = PRESETS.find(p => p[0] === d.preset)[2](); ST.from = a; ST.to = b; render(); }
   else if (d.sheet) openSheet(d.sheet);
   else if (d.clear) { ST.f[d.clear] = null; render(); }
-  else if (d.set) { const [k, v] = d.set.split(':'); ST[k] = v; render(); }
+  else if (d.set != null) { const i = d.set.indexOf(':'), k = d.set.slice(0, i), v = d.set.slice(i + 1); ST[k] = v || null; if (k === 'lossGroup') ST.lossCourse = null; render(); }
+  else if (d.full) { const [id, v] = d.full.split(':'); ST.full[id] = v === '1'; render(); }
   else if (d.sort) { const [id, k] = d.sort.split(':'); const s = ST.sort[id]; ST.sort[id] = s && s.k === k ? { k, d: -s.d } : { k, d: -1 }; render(); }
   else if (d.filter) { const i = d.filter.indexOf(':'); setFilter(d.filter.slice(0, i), d.filter.slice(i + 1)); }
   else if (d.close) closeSheet();
@@ -759,6 +926,7 @@ document.addEventListener('change', e => {
   }
   else if (t.dataset.fsel) ST.f[t.dataset.fsel] = t.value || null;
   else if (t.dataset.num) { ST[t.dataset.num] = +t.value; save(); }
+  else if (t.dataset.src) { ST.showSrc = t.checked; save(); }
   else if (t.dataset.nq != null) { const r = t.dataset.nq; ST.nq = t.checked ? [...new Set(ST.nq.concat(r))] : ST.nq.filter(x => x !== r); save(); }
 });
 let qTimer;
