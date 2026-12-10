@@ -514,7 +514,7 @@ const kpi = (label, val) => `<div class="kpi glass"><div class="k-l">${label}</d
 function kpis() {
   const r = row('', RES);
   return `<div class="kgrid">${kpi('Пришло лидов', I(r.leads))}${kpi('Квал', I(r.qual))}${kpi('Квал %', P(r.qualRate))}${kpi('Записано на ОУ', I(r.rec))}${kpi('Пришло на ОУ', I(r.came))}
-    ${kpi('Доходимость', P(r.att))}${kpi('Набор', I(r.enr))}${kpi('ОУ → продажа', P(r.conv))}${kpi('Конверсия дожима', P(r.dzConv))}${kpi('Звонков на лида', N(r.callsPerLead))}</div>`;
+    ${kpi('Доходимость ОУ', P(r.att))}${kpi('Набор', I(r.enr))}${kpi('ОУ → набор', P(r.conv))}${kpi('Конверсия дожима', P(r.dzConv))}${kpi('Звонков на лида', N(r.callsPerLead))}</div>`;
 }
 
 /* ---------- Обзор ---------- */
@@ -543,11 +543,11 @@ function pageFunnel() {
   h += chartCard('c_ou', 'Воронка открытого урока', '<b>Что искать:</b> провал между «Записано» и «Пришло» — работа с напоминаниями; между «Пришло» и «Набор» — работа с возражениями.', 'Дата ОУ в периоде, Open lesson visited, Дожимали, Текущий статус', 340, 's7');
   const nsTot = Object.values(RES.X.nsLoss).reduce((s, x) => s + x, 0);
   h += chartCard('c_ns', 'Почему не пришли', `<b>Что искать:</b> главную причину неявки. Записаны на ОУ в периоде, не пришли и уже в «Не реализовано»: ${I(nsTot)}.`, 'Дата ОУ, Open lesson visited = нет, Текущий статус = «Не реализовано», Loss reason', 340, 's5');
-  h += chartCard('c_attc', 'Доходимость по курсам', '<b>Что искать:</b> курсы ниже линии среднего. Часто дело во времени ОУ или в том, что курс продают «не тем».', 'Дата ОУ, Open lesson visited, Курсы', 420, 's7');
+  h += chartCard('c_attc', 'Доходимость ОУ по курсам', '<b>Что искать:</b> курсы ниже линии среднего. Часто дело во времени ОУ или в том, что курс продают «не тем».', 'Дата ОУ, Open lesson visited, Курсы', 420, 's7');
   h += `<section class="card glass s5"><h3>Дожим</h3><p class="why"><b>Что искать:</b> доля дожима растёт, а конверсия падает — менеджеры держат в дожиме тех, кого уже не вернуть.<span class="src">Дожимали, Текущий статус, Loss reason</span></p>
     <div class="stats"><div class="st"><div class="l">Дожимали</div><div class="v">${I(r.dz)}</div></div><div class="st"><div class="l">Сейчас в дожиме</div><div class="v">${I(r.dzNow)}</div></div>
     <div class="st"><div class="l">Набор после дожима</div><div class="v">${I(RES.dzEnr)}</div></div><div class="st"><div class="l">Набор без дожима</div><div class="v">${I(r.enr - RES.dzEnr)}</div></div>
-    <div class="st"><div class="l">Отказ после дожима</div><div class="v">${I(RES.dzRefuse)}</div></div><div class="st"><div class="l">Купили без ОУ</div><div class="v">${I(r.noOu)}</div></div></div>
+    <div class="st"><div class="l">Отказ после дожима</div><div class="v">${I(RES.dzRefuse)}</div></div><div class="st"><div class="l">Набор без ОУ</div><div class="v">${I(r.noOu)}</div></div></div>
     <div class="ch" id="c_dzl" style="height:200px"></div></section>`;
   const groups = { noOu: 'Не записаны на ОУ', rec: 'Записаны: все', recNot: 'Записаны: не пришли', recCame: 'Пришли, отказ после ОУ' };
   h += chartCard('c_heat', 'Причины «не реализовано» по курсам', '<b>Что искать:</b> яркая клетка, которой нет у других курсов, — проблема конкретного курса. Нажмите на строку, чтобы отфильтровать курс.', 'Текущий статус = «Не реализовано», Loss reason, Курсы, Дата ОУ, Open lesson visited', 0, 's12',
@@ -580,7 +580,7 @@ function pageFunnel() {
 function pageCalls() {
   const r = row('', RES), SC = RES.X.stageCalls, sts = Object.keys(SC).map(Number).sort((a, b) => a - b);
   let h = `<div class="kgrid">${kpi('Звонков', I(r.calls))}${kpi('Результативных', I(RES.eff))}${kpi('Дозвон', P(r.ansRate))}${kpi('Звонков на лида', N(r.callsPerLead))}
-    ${kpi('Средний разговор', SEC(r.avgDur))}${kpi('Пропущено входящих', I(r.inMissed))}${kpi('Перезвонили за час', P(r.cbRate))}${kpi('Напомнили об ОУ', P(r.remRate))}</div><div class="grid">`;
+    ${kpi('Средний разговор', SEC(r.avgDur))}${kpi('Пропущено входящих', I(r.inMissed))}</div><div class="grid">`;
   h += chartCard('c_stc', 'Звонки по этапам воронки', '<b>Что искать:</b> этап с большим числом звонков на лида и низким дозвоном — там менеджеры тратят время впустую.', 'звонки: статус лида в момент звонка (пишется при получении вебхука), duration', 400, 's12');
   h += chartCard('c_dur', 'Средняя длительность разговора по этапам', '<b>Что искать:</b> слишком короткие разговоры на дожиме — менеджер не работает с возражениями, а просто «напоминает».', 'звонки: статус в момент звонка, duration > 0', 360, 's5');
   h += chartCard('c_heatc', 'Когда звоним: день недели × час', '<b>Что искать:</b> часы с низким дозвоном (в подсказке) — в это время лиды не берут трубку.', 'звонки: created_at, duration', 360, 's7');
@@ -622,13 +622,12 @@ function pageManagers() {
   const rows = Object.entries(RES.groups.manager).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec || r.calls), t = row('', RES);
   let h = kpis() + `<div class="grid">`;
   h += `<section class="card glass s12"><h3>Сводка по менеджерам</h3><p class="why"><b>Что искать:</b> красные значения — хуже среднего по отделу больше чем на 10 п.п., зелёные — лучше.</p>${table('t_mgr', [
-    { k: 'name', l: 'Менеджер' }, { k: 'leads', l: 'Лидов' }, { k: 'qualRate', l: 'Квал', t: 'p' }, { k: 'never', l: 'Без звонка', t: 'p' }, { k: 'rec', l: 'Записано' },
-    { k: 'att', l: 'Доходимость', t: 'bar' }, { k: 'came', l: 'Пришло' }, { k: 'dz', l: 'Дожимали' }, { k: 'dzConv', l: 'Конв. дожима', t: 'bar' }, { k: 'enr', l: 'Набор' },
-    { k: 'wonQual', l: 'Набор от квал', t: 'bar' }, { k: 'conv', l: 'ОУ → продажа', t: 'bar' }, { k: 'thr', l: 'Сквозная', t: 'p' }, { k: 'calls', l: 'Звонков' }, { k: 'callsPerLead', l: 'На лида', t: 'n' },
-    { k: 'ansRate', l: 'Дозвон', t: 'p' }, { k: 'avgDur', l: 'Ср. разговор', t: 's' }, { k: 'inMissed', l: 'Пропущ. вход.' }, { k: 'open', l: 'Открытых' }, { k: 'stale', l: `Без движ. >${ST.staleDays} дн` }],
+    { k: 'name', l: 'Менеджер' }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qualRate', l: 'Квал %', t: 'p' }, { k: 'never', l: 'Лидов без звонка', t: 'p' }, { k: 'rec', l: 'Записано на ОУ' },
+    { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'came', l: 'Пришло на ОУ' }, { k: 'dz', l: 'Дожимали' }, { k: 'dzConv', l: 'Конверсия дожима', t: 'bar' }, { k: 'enr', l: 'Набор' },
+    { k: 'wonQual', l: 'Набор от квал', t: 'bar' }, { k: 'conv', l: 'ОУ → набор', t: 'bar' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }, { k: 'calls', l: 'Звонков' }, { k: 'callsPerLead', l: 'Звонков на лида', t: 'n' },
+    { k: 'ansRate', l: 'Дозвон', t: 'p' }, { k: 'avgDur', l: 'Средний разговор', t: 's' }, { k: 'inMissed', l: 'Пропущено входящих' }, { k: 'open', l: 'Открытых лидов' }],
     rows, 'enr', { click: 'manager', active: ST.f.manager, avg: { att: t.att, dzConv: t.dzConv, conv: t.conv, wonQual: t.wonQual } })}</section>`;
-  h += chartCard('c_msc', 'Набор от квал × звонков на лида', '<b>Что искать:</b> правый нижний угол — много звонков, мало продаж (звонят, но не продают). Левый верхний — эффективные. Размер точки — число квал лидов.', 'квал лиды, созданные в периоде, и сколько из них сейчас в «Наборе»; звонки в периоде', 440, 's6');
-  h += chartCard('c_mst', 'Открытые лиды по давности последнего касания', '<b>Что искать:</b> длинные красные части — менеджер не успевает или забросил лиды. Показываются все открытые лиды, независимо от периода.', 'Ответственный, Текущий статус, Дата обновления в AMOCRM, последний звонок', 440, 's6');
+  h += chartCard('c_msc', 'Набор от квал × звонков на лида', '<b>Что искать:</b> правый нижний угол — много звонков, мало набора (звонят, но не доводят до набора). Левый верхний — эффективные. Размер точки — число квал лидов.', 'квал лиды, созданные в периоде, и сколько из них сейчас в «Наборе»; звонки в периоде', 460, 's12');
   h += `</div>`;
   const sc = rows.filter(r => r.qual >= 5 && r.callsPerLead != null);
   def('c_msc', { tooltip: { formatter: p => `<b>${p.data[3]}</b><br>Звонков на лида: ${p.data[0]}<br>Набор от квал: ${p.data[1]}%<br>Квал лидов: ${p.data[2]}` }, grid: { left: 10, right: 30, top: 30, bottom: 30, containLabel: true },
@@ -636,10 +635,6 @@ function pageManagers() {
     series: [{ type: 'scatter', data: sc.map(r => [Math.round(r.callsPerLead * 10) / 10, Math.round((r.wonQual || 0) * 100), r.qual, r.name]), symbolSize: d => Math.max(8, Math.sqrt(d[2]) * 4),
       itemStyle: { color: p => p.data[3] === ST.f.manager ? '#ee6666' : '#5470c6', opacity: .8 }, label: { show: true, position: 'top', formatter: p => p.data[3], fontSize: 10 },
       markLine: { symbol: 'none', data: [{ yAxis: Math.round((t.wonQual || 0) * 100) }, { xAxis: Math.round((t.callsPerLead || 0) * 10) / 10 }], label: { formatter: 'среднее' } } }] }, p => p.data && setFilter('manager', p.data[3]));
-  const sr = rows.filter(r => r.open > 0).sort((a, b) => b.stale - a.stale);
-  def('c_mst', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, color: ['#91cc75', '#fac858', '#fc8452', '#ee6666'], grid: { left: 10, right: sr.length > 12 ? 50 : 20, top: 34, bottom: 10, containLabel: true },
-    xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: sr.map(r => r.name) }, dataZoom: zoomY(sr.length),
-    series: AGE.map((n, i) => ({ name: n, type: 'bar', stack: 'a', data: sr.map(r => r.ageB[i]) })) }, p => setFilter('manager', p.name));
   return h;
 }
 
@@ -647,15 +642,15 @@ function pageManagers() {
 function pageSources() {
   const cut = ST.srcCut, rows = Object.entries(RES.groups[cut]).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec), t = row('', RES);
   const lbl = { source: 'Источник', cabinet: 'Рекламный кабинет', campaign: 'Кампания' }[cut];
-  const metrics = { leads: 'Лидов', qualRate: 'Квал %', invRate: 'Дошли до записи на ОУ', att: 'Доходимость', thr: 'Сквозная', enr: 'Набор' };
+  const metrics = { leads: 'Лидов', qualRate: 'Квал %', invRate: 'Дошли до записи на ОУ', att: 'Доходимость ОУ', thr: 'Сквозная конверсия', enr: 'Набор' };
   const m = ST.srcMetric, isP = ['qualRate', 'invRate', 'att', 'thr'].includes(m);
   let h = kpis() + `<div class="grid"><section class="card glass s12" style="padding-bottom:16px"><div class="row" style="margin:0"><div class="seg">${[['source', 'Источники'], ['cabinet', 'Рекламные кабинеты'], ['campaign', 'Кампании']].map(([k, v]) => `<button class="${cut === k ? 'on' : ''}" data-set="srcCut:${k}">${v}</button>`).join('')}</div></div></section>`;
   h += chartCard('c_sq', `Лиды и доля квала · ${lbl}`, '<b>Что искать:</b> высокий столбец с низкой линией — много лидов, но мало квала. Кандидаты на отключение или перенастройку.', 'Дата создания, Источник / UTM, Текущий статус, Loss reason', 420, 's12');
-  h += chartCard('c_srank', 'Рейтинг · ' + metrics[m], isP ? 'Только строки от 15 лидов (доходимость и сквозная — от 5 записанных на ОУ). Нажмите на столбец, чтобы отфильтровать дашборд.' : 'Нажмите на столбец, чтобы отфильтровать дашборд.', 'Источник, Рекламный кабинет, utm_campaign и поля воронки', 460, 's5',
+  h += chartCard('c_srank', 'Рейтинг · ' + metrics[m], isP ? 'Только строки от 15 лидов (доходимость ОУ и сквозная конверсия — от 5 записанных на ОУ). Нажмите на столбец, чтобы отфильтровать дашборд.' : 'Нажмите на столбец, чтобы отфильтровать дашборд.', 'Источник, Рекламный кабинет, utm_campaign и поля воронки', 460, 's5',
     `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="srcMetric:${k}">${v}</button>`).join('')}</div></div>`);
   h += `<section class="card glass s7"><h3>Таблица · ${lbl}</h3><p class="why"><b>Что искать:</b> строки, где «Квал» и «Дошли до записи» заметно ниже среднего: реклама приводит не тех людей.</p>${table('t_src_' + cut, [
-    { k: 'name', l: lbl }, { k: 'leads', l: 'Лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи', t: 'bar' },
-    { k: 'rec', l: 'Записано' }, { k: 'att', l: 'Доходимость', t: 'bar' }, { k: 'came', l: 'Пришло' }, { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → продажа', t: 'p' }, { k: 'thr', l: 'Сквозная', t: 'p' }],
+    { k: 'name', l: lbl }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи на ОУ', t: 'bar' },
+    { k: 'rec', l: 'Записано на ОУ' }, { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'came', l: 'Пришло на ОУ' }, { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → набор', t: 'p' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }],
     rows, 'leads', { click: cut, active: ST.f[cut], avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att }, max: 420 })}</section></div>`;
   const sq = rows.filter(r => r.leads > 0).sort((a, b) => b.leads - a.leads), many = sq.length > 14;
   def('c_sq', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: many ? 50 : 10, containLabel: true },
@@ -675,16 +670,16 @@ function pageSources() {
 /* ---------- Курсы ---------- */
 function pageCourses() {
   const rows = Object.entries(RES.groups.course).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec), t = row('', RES);
-  const metrics = { att: 'Доходимость', nwRate: 'Не предупредил', conv: 'ОУ → продажа', thr: 'Сквозная', dzConv: 'Конверсия дожима', qualRate: 'Квал %', enr: 'Набор' };
+  const metrics = { att: 'Доходимость ОУ', nwRate: 'Не предупредил', conv: 'ОУ → набор', thr: 'Сквозная конверсия', dzConv: 'Конверсия дожима', qualRate: 'Квал %', enr: 'Набор' };
   const m = ST.courseMetric, isP = m !== 'enr';
   let h = kpis() + `<div class="grid">`;
   h += chartCard('c_crank', 'Рейтинг курсов', '<b>Что искать:</b> курсы далеко от линии среднего. Сравните с причинами отказа по курсу на странице «Воронка и ОУ».', 'Курсы и поля воронки', 480, 's6',
     `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="courseMetric:${k}">${v}</button>`).join('')}</div></div>`);
   h += chartCard('c_cflow', 'Что сейчас с лидами каждого курса', '<b>Что искать:</b> на каком шаге курс теряет больше других. Лиды, созданные в периоде.', 'Дата ОУ, Open lesson visited, Текущий статус', 480, 's6');
   h += `<section class="card glass s12"><h3>Сводка по курсам</h3><p class="why"><b>Что искать:</b> сравнение курсов на одних и тех же показателях. Нажмите на строку, чтобы отфильтровать весь дашборд.</p>${table('t_crs', [
-    { k: 'name', l: 'Курс' }, { k: 'leads', l: 'Лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи', t: 'bar' }, { k: 'rec', l: 'Записано' },
-    { k: 'att', l: 'Доходимость', t: 'bar' }, { k: 'nwRate', l: 'Не предупр.', t: 'p' }, { k: 'came', l: 'Пришло' }, { k: 'dz', l: 'Дожимали' }, { k: 'dzConv', l: 'Конв. дожима', t: 'p' },
-    { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → продажа', t: 'bar' }, { k: 'thr', l: 'Сквозная', t: 'p' }, { k: 'noOu', l: 'Купили без ОУ' }], rows, 'leads',
+    { k: 'name', l: 'Курс' }, { k: 'leads', l: 'Пришло лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи на ОУ', t: 'bar' }, { k: 'rec', l: 'Записано на ОУ' },
+    { k: 'att', l: 'Доходимость ОУ', t: 'bar' }, { k: 'nwRate', l: 'Не предупредил', t: 'p' }, { k: 'came', l: 'Пришло на ОУ' }, { k: 'dz', l: 'Дожимали' }, { k: 'dzConv', l: 'Конверсия дожима', t: 'p' },
+    { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → набор', t: 'bar' }, { k: 'thr', l: 'Сквозная конверсия', t: 'p' }, { k: 'noOu', l: 'Набор без ОУ' }], rows, 'leads',
     { click: 'course', active: ST.f.course, avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att, conv: t.conv } })}</section></div>`;
   const rk = rows.filter(r => r[m] != null && (m === 'qualRate' ? r.leads >= 10 : r.rec >= 5 || m === 'enr')).sort((a, b) => b[m] - a[m]);
   const val = r => isP ? Math.round(r[m] * 100) : r[m];
@@ -710,8 +705,8 @@ function sheetFilters() {
 }
 function sheetSettings() {
   return `<div class="grab"></div><h2>Настройки</h2><p class="muted">Сохраняются в этом браузере.</p>
-    <div class="muted" style="margin-top:14px">ЗВОНКИ И ОТКРЫТЫЕ ЛИДЫ</div><div class="group"><label>Звонок результативный<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label>
-    <label>Лид «завис», если нет движения<select data-num="staleDays">${[2, 3, 5, 7].map(v => `<option value="${v}" ${ST.staleDays === v ? 'selected' : ''}>больше ${v} дн</option>`).join('')}</select></label></div>
+    <div class="muted" style="margin-top:14px">ЗВОНКИ</div><div class="group"><label>Звонок результативный<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label>
+</div>
     <div class="muted" style="margin-top:14px">ПРИЧИНЫ ОТКАЗА = НЕКВАЛИФИЦИРОВАННЫЙ ЛИД</div>
     <div class="group">${LOSS_ALL.map(r => `<label>${esc(r)}<input type="checkbox" class="sw" data-nq="${esc(r)}" ${ST.nq.includes(r) ? 'checked' : ''}></label>`).join('')}</div>
     <div class="row" style="justify-content:space-between;margin-top:14px"><button class="pill glass" data-nqreset="1">По умолчанию</button><button class="pill primary" data-close="1">Готово</button></div>`;
