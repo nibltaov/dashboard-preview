@@ -2,901 +2,901 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Аналитика · Лиды — PROWEB</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto-flex@5/full.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7/css/materialdesignicons.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.css">
-<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <style>
-  :root {
-    --font: 'Roboto Flex Variable', 'Roboto Flex', Roboto, system-ui, sans-serif;
-    --on-surface: #1B1B21; --on-surface-var: #46464F; --outline-var: #C7C5D0;
-    --surface: #FCF8FF; --sc-low: #F6F2FC; --sc: #F0ECF6; --sc-high: #EAE7F1;
-    --primary: #4C56C9; --primary-cont: #E0E0FF; --on-primary-cont: #000C62;
-    --tertiary: #9C4146; --tertiary-cont: #FFDADA; --on-tertiary-cont: #400009;
-    --secondary-cont: #E1E0F9;
-  }
-  html, body, .v-application { font-family: var(--font) !important; background: var(--surface); color: var(--on-surface); }
-  .display { font-family: var(--font); font-variation-settings: "wdth" 125; font-weight: 750; letter-spacing: -0.02em; line-height: 1.05; }
-  .headline { font-family: var(--font); font-variation-settings: "wdth" 115; font-weight: 650; letter-spacing: -0.01em; }
-  .label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--on-surface-var); }
-  .muted { color: var(--on-surface-var); }
-  .m3-card { background: var(--sc-low) !important; border-radius: 28px !important; box-shadow: none !important; }
-  .m3-card-white { background: #fff !important; border-radius: 28px !important; box-shadow: 0 1px 2px rgba(27,27,33,.06) !important; border: 1px solid #EEEBF4; }
-  .kpi { border-radius: 28px; padding: 20px 22px; height: 100%; display: flex; flex-direction: column; gap: 6px; }
-  .kpi-hero { background: var(--primary); color: #fff; border-radius: 28px 28px 28px 8px; }
-  .kpi-hero .muted, .kpi-hero .label { color: rgba(255,255,255,.82); }
-  .kpi-tonal { background: var(--primary-cont); color: var(--on-primary-cont); }
-  .kpi-tonal2 { background: var(--secondary-cont); }
-  .kpi-tert { background: var(--tertiary-cont); color: var(--on-tertiary-cont); border-radius: 8px 28px 28px 28px; }
-  .kpi-num { font-size: 44px; }
-  .icon-blob { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.55); }
-  .kpi-hero .icon-blob { background: rgba(255,255,255,.18); }
-  .stat { border-radius: 20px; padding: 14px 16px; background: #fff; }
-  .rail { position: fixed; left: 0; top: 0; bottom: 0; width: 96px; background: var(--sc); display: flex; flex-direction: column; align-items: center; padding-top: 20px; gap: 12px; z-index: 5; }
-  .rail-logo { width: 56px; height: 56px; border-radius: 18px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; margin-bottom: 18px; font-variation-settings: "wdth" 125; }
-  .rail-item { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer; color: var(--on-surface-var); font: 600 12px var(--font); width: 88px; padding: 4px 0; }
-  .rail-ind { width: 56px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background .2s; }
-  .rail-item:hover .rail-ind { background: rgba(76,86,201,.10); }
-  .rail-item.active { color: var(--on-surface); }
-  .rail-item.active .rail-ind { background: var(--primary-cont); color: var(--on-primary-cont); }
-  .with-rail { padding-left: 96px; }
-  .tbl th { font-weight: 600 !important; color: var(--on-surface-var) !important; white-space: nowrap; font-size: 12px !important; cursor: pointer; user-select: none; }
-  .tbl td, .tbl th { text-align: right !important; }
-  .tbl td:first-child, .tbl th:first-child { text-align: left !important; }
-  .tbl tbody tr:hover td { background: rgba(76,86,201,.05); }
-  .tbl .row-active td { background: rgba(76,86,201,.12) !important; }
-  .tbl .child td { background: #FAF8FE; font-size: 13px; }
-  .bar-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 110px; }
-  .bar-track { width: 64px; height: 8px; border-radius: 4px; background: var(--sc-high); overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 4px; background: var(--primary); }
-  .v-btn { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
-  .v-field { border-radius: 16px !important; }
-  .seg .v-btn { height: 44px !important; }
+:root{
+  --bg:#F2F2F7; --glass:rgba(255,255,255,.66); --glass-strong:rgba(255,255,255,.82); --stroke:rgba(255,255,255,.7);
+  --label:#000; --label2:rgba(60,60,67,.62); --label3:rgba(60,60,67,.32); --sep:rgba(60,60,67,.14); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.08);
+  --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --purple:#AF52DE; --teal:#30B0C7; --indigo:#5856D6; --yellow:#FFCC00;
+  --shadow:0 8px 32px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, Roboto, "Segoe UI", sans-serif;
+  --rounded:"SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#000; --glass:rgba(44,44,46,.58); --glass-strong:rgba(44,44,46,.82); --stroke:rgba(255,255,255,.10);
+  --label:#fff; --label2:rgba(235,235,245,.62); --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.5); --fill:rgba(120,120,128,.32); --fill2:rgba(120,120,128,.2);
+  --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --purple:#BF5AF2; --teal:#40C8E0; --indigo:#5E5CE6; --yellow:#FFD60A;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 35% at 15% 10%,rgba(0,122,255,.16),transparent 70%),radial-gradient(35% 30% at 85% 20%,rgba(175,82,222,.14),transparent 70%),radial-gradient(40% 35% at 70% 90%,rgba(52,199,89,.12),transparent 70%)}
+.glass{background:var(--glass);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--stroke);box-shadow:var(--shadow)}
+button,select,input{font:inherit;color:inherit}
+/* ---------- боковая панель ---------- */
+.side{position:fixed;left:12px;top:12px;bottom:12px;width:256px;border-radius:30px;padding:18px 12px;display:flex;flex-direction:column;gap:2px;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px}
+.brand-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#3E8BFF,#5856D6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-.02em}
+.brand b{display:block;font-size:16px;letter-spacing:-.01em}.brand span{font-size:12px;color:var(--label2)}
+.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:14px;border:0;background:none;cursor:pointer;text-align:left;font-size:15px;font-weight:500;width:100%}
+.nav:hover{background:var(--fill2)}
+.nav svg{width:22px;height:22px;flex:none;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav.on{background:var(--blue);color:#fff}.nav.on svg{stroke:#fff}
+.nav .badge{margin-left:auto;font-size:12px;font-weight:600;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px}
+.side-foot{margin-top:auto;padding:12px;font-size:12px;color:var(--label2);line-height:1.45}
+/* ---------- нижняя панель (телефон) ---------- */
+.tabbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));border-radius:30px;padding:6px;gap:2px;z-index:30;max-width:calc(100% - 24px);overflow-x:auto}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:6px 10px;border-radius:22px;cursor:pointer;color:var(--label2);min-width:58px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--blue);background:var(--fill2)}
+/* ---------- основная часть ---------- */
+.main{margin-left:280px;padding:28px 28px 60px;max-width:1720px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--label2);letter-spacing:.01em;margin-bottom:2px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{height:38px;border-radius:19px;border:0;padding:0 16px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:500}
+.pill svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pill.primary{background:var(--blue);color:#fff;border:0}
+.pill .dot{width:8px;height:8px;border-radius:50%}
+select.pill{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 18px}
+.chip{height:30px;border-radius:15px;padding:0 6px 0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:var(--fill);border:0;cursor:pointer}
+.chip i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--label3);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.chip.info{padding:0 12px;cursor:default;background:var(--fill2);color:var(--label2)}
+/* ---------- сетка и карточки ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{border-radius:26px;padding:18px 18px 12px;min-width:0;grid-column:span 6;position:relative}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.card h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.card .why{margin:4px 0 10px;font-size:13px;color:var(--label2);line-height:1.4}
+.card .why b{color:var(--label);font-weight:600}
+.card .why .src{display:block;margin-top:3px;font-size:12px;color:var(--label3)}
+.card .why .src::before{content:'Данные: ';font-weight:600}
+.ch{width:100%;height:300px}
+.sec{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:30px 4px 12px;display:flex;align-items:center;gap:10px}
+.sec small{font-size:14px;font-weight:500;color:var(--label2)}
+/* ---------- виджеты KPI ---------- */
+.kpi{border-radius:24px;padding:16px 16px 6px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k-l{font-size:13px;font-weight:600;color:var(--label2);display:flex;align-items:center;gap:6px}
+.kpi .k-l svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi .k-v{font-family:var(--rounded);font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.kpi .k-n{font-size:12.5px;color:var(--label2);min-height:17px}
+.kpi .k-d{font-size:12.5px;font-weight:600}
+.kpi .spark{height:38px;margin:2px -6px 0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin-bottom:16px}
+.up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--label2)}
+/* ---------- сигналы ---------- */
+.signals{border-radius:0 0 26px 26px;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1100px){.signals{grid-template-columns:1fr}}
+.sig{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-top:.5px solid var(--sep);cursor:pointer}
+.sig:first-of-type{border-top:0}
+@media (min-width:1101px){.sig:nth-of-type(2){border-top:0}.sig:nth-of-type(odd){border-right:.5px solid var(--sep)}}
+.sig:hover{background:var(--fill2)}
+.sig .ic{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
+.sig .t{font-size:15px;font-weight:600;line-height:1.3}.sig .d{font-size:13px;color:var(--label2);line-height:1.4;margin-top:2px}
+.sig .go{margin-left:auto;color:var(--label3);font-size:20px;align-self:center}
+/* ---------- сегменты ---------- */
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer}
+.seg button.on{background:var(--glass-strong);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+/* ---------- статистика ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 10px}
+.st{background:var(--fill2);border-radius:16px;padding:10px 12px}
+.st .l{font-size:12px;color:var(--label2)}.st .v{font-family:var(--rounded);font-size:22px;font-weight:700;letter-spacing:-.01em}.st .n{font-size:11.5px;color:var(--label2)}
+/* ---------- таблицы ---------- */
+.tbl-wrap{overflow-x:auto;margin:0 -6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:var(--label2);text-align:right;padding:8px 10px;border-bottom:.5px solid var(--sep);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--glass-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+td{text-align:right;padding:9px 10px;border-bottom:.5px solid var(--sep);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--glass-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:1}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--fill2)}
+tr.act td{background:rgba(0,122,255,.12)!important}
+.bar{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
+.bar span{display:block;width:46px;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.bar span i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.bad{color:var(--red);font-weight:600}.good{color:var(--green);font-weight:600}
+.tbl-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.search{height:34px;border-radius:10px;border:0;background:var(--fill);padding:0 12px 0 32px;min-width:220px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center}
+.muted{color:var(--label2);font-size:12.5px}
+/* ---------- шторка ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:32px 32px 0 0;padding:10px 20px 28px;background:var(--glass-strong)}
+@media (min-width:900px){.scrim{align-items:center}.sheet{border-radius:32px}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--label3);margin:2px auto 12px}
+.sheet h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+.group{background:var(--fill2);border-radius:14px;margin:10px 0;overflow:hidden}
+.group label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:.5px solid var(--sep);font-size:15px}
+.group label:first-child{border-top:0}
+.group select{border:0;background:none;text-align:right;font-size:15px;color:var(--label2);max-width:60%;outline:none}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .2s}
+.sw:checked{background:var(--green)}.sw:checked::after{left:22px}
+.foot{margin:28px 4px 0;font-size:12.5px;color:var(--label2);line-height:1.5}
+@media (max-width:1280px){.s3{grid-column:span 6}.s4,.s5,.s7,.s8{grid-column:span 12}}
+@media (max-width:900px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .k-v{font-size:26px}.side{display:none}.tabbar{display:flex}.main{margin-left:0;padding:18px 14px 110px}.card,.s3,.s4,.s5,.s7,.s8{grid-column:span 12}h1{font-size:30px}}
 </style>
 </head>
 <body>
-<div id="app"></div>
-
-<!-- ======================= ТАБЛИЦА ======================= -->
-<script type="text/x-template" id="tbl-tpl">
-<div>
-  <div class="d-flex flex-wrap align-center ga-3 mb-2">
-    <v-text-field v-model="q" :placeholder="'Поиск: ' + searchLabel" prepend-inner-icon="mdi-magnify" variant="solo-filled" flat density="compact" hide-details clearable style="max-width:320px"></v-text-field>
-    <span class="text-body-2 muted">{{ filtered.length }} строк · сортировка по клику на заголовок</span>
-  </div>
-  <div style="overflow-x:auto">
-    <v-table class="tbl" density="comfortable" style="background:transparent">
-      <thead><tr>
-        <th v-for="c in cols" :key="c.key" @click="sortBy(c.key)">
-          {{ c.label }}<v-icon v-if="sortKey===c.key" size="14" class="ml-1">{{ sortDir>0 ? 'mdi-arrow-up' : 'mdi-arrow-down' }}</v-icon>
-        </th>
-      </tr></thead>
-      <tbody>
-        <template v-for="r in paged" :key="r.name">
-          <tr :class="{'row-active': active===r.name}" style="cursor:pointer" @click="onRow(r)">
-            <td v-for="(c, ci) in cols" :key="c.key">
-              <template v-if="ci===0">
-                <v-icon v-if="r.children" size="18" class="mr-1">{{ open[r.name] ? 'mdi-chevron-down' : 'mdi-chevron-right' }}</v-icon>
-                <span class="font-weight-medium">{{ r[c.key] }}</span>
-              </template>
-              <span v-else-if="c.type==='bar'" class="bar-cell"><span>{{ fmtPct(r[c.key]) }}</span><span class="bar-track"><span class="bar-fill d-block" :style="{width: Math.min(100, Math.round((r[c.key]||0)*100)) + '%'}"></span></span></span>
-              <span v-else-if="c.type==='pct'">{{ fmtPct(r[c.key]) }}</span>
-              <span v-else :class="{'font-weight-bold': c.bold}">{{ r[c.key] }}</span>
-            </td>
-          </tr>
-          <template v-if="r.children && open[r.name]">
-            <tr v-for="ch in r.children" :key="r.name + '|' + ch.name" class="child">
-              <td v-for="(c, ci) in cols" :key="c.key" :style="ci===0 ? 'padding-left:44px' : ''">
-                <span v-if="c.type==='bar' || c.type==='pct'">{{ fmtPct(ch[c.key]) }}</span>
-                <span v-else>{{ ch[c.key] }}</span>
-              </td>
-            </tr>
-          </template>
-        </template>
-      </tbody>
-    </v-table>
-  </div>
-  <div class="d-flex justify-center mt-2" v-if="pages > 1">
-    <v-pagination v-model="page" :length="pages" :total-visible="7" density="comfortable" rounded="circle" active-color="primary"></v-pagination>
-  </div>
-</div>
-</script>
-
-<!-- ======================= ПРИЛОЖЕНИЕ ======================= -->
-<script type="text/x-template" id="app-tpl">
-<v-app style="background:var(--surface)">
-  <nav class="rail" v-if="wide" aria-label="Разделы">
-    <div class="rail-logo">PW</div>
-    <button class="rail-item" :class="{active: page==='live'}" @click="page='live'"><span class="rail-ind"><v-icon>mdi-pulse</v-icon></span>Текущий</button>
-    <button class="rail-item" :class="{active: page==='closed'}" @click="page='closed'"><span class="rail-ind"><v-icon>mdi-archive-lock-outline</v-icon></span>Итоги месяца</button>
-  </nav>
-
-  <v-main :class="{'with-rail': wide}">
-    <v-container fluid style="max-width:1440px" class="pa-4 pa-md-8">
-
-      <!-- ЗАГОЛОВОК -->
-      <div class="d-flex flex-wrap align-end justify-space-between ga-4 mb-6">
-        <div>
-          <div class="label mb-2">staff.proweb.uz · Аналитика · Лиды</div>
-          <div class="display" style="font-size:clamp(32px,4vw,52px)">{{ page==='live' ? 'Открытые уроки' : 'Итоги месяца' }}</div>
-        </div>
-        <div class="d-flex flex-wrap align-center ga-3">
-          <v-select v-if="page==='live'" v-model="liveMonth" :items="openMonthItems" variant="solo-filled" flat density="comfortable" hide-details rounded="pill" style="min-width:230px" prepend-inner-icon="mdi-calendar-month-outline"></v-select>
-          <v-select v-else v-model="closedMonth" :items="closedMonthItems" variant="solo-filled" flat density="comfortable" hide-details rounded="pill" style="min-width:230px" prepend-inner-icon="mdi-calendar-lock-outline"></v-select>
-          <v-chip v-if="page==='live'" color="success" variant="flat" size="large" prepend-icon="mdi-sync">Открыт · закрытие {{ closeDate(liveMonth) }}</v-chip>
-          <v-chip v-else color="primary" variant="flat" size="large" prepend-icon="mdi-lock">Зафиксировано {{ closeDate(closedMonth) }}</v-chip>
-          <template v-if="page==='closed'">
-            <v-btn variant="tonal" color="primary" rounded="pill" prepend-icon="mdi-file-pdf-box" @click="snack=true">PDF</v-btn>
-            <v-btn variant="tonal" color="primary" rounded="pill" prepend-icon="mdi-microsoft-excel" @click="snack=true">Excel</v-btn>
-          </template>
-        </div>
-      </div>
-
-      <!-- ФИЛЬТРЫ -->
-      <v-card class="m3-card mb-6" flat>
-        <v-card-text class="pa-5">
-          <v-row dense>
-            <v-col cols="12" sm="6" lg="3"><v-autocomplete v-model="f.course" :items="D.courses.map(c=>c.name)" label="Курс" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-school-outline"></v-autocomplete></v-col>
-            <v-col cols="12" sm="6" lg="3"><v-autocomplete v-model="f.source" :items="D.sources.map(s=>s.name)" label="Источник" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-bullhorn-outline"></v-autocomplete></v-col>
-            <v-col cols="12" sm="6" lg="3"><v-autocomplete v-model="f.campaign" :items="D.campaigns" label="Кампания (utm_campaign)" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-target"></v-autocomplete></v-col>
-            <v-col cols="12" sm="6" lg="3"><v-autocomplete v-model="f.manager" :items="D.managers" label="Ответственный" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-account-tie-outline"></v-autocomplete></v-col>
-          </v-row>
-          <v-expand-transition>
-            <v-row dense v-if="more" class="mt-1">
-              <v-col cols="12" sm="6" lg="4"><v-autocomplete v-model="f.cabinet" :items="D.cabinets" label="Рекламный кабинет" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-briefcase-outline"></v-autocomplete></v-col>
-              <v-col cols="12" sm="6" lg="4"><v-select v-model="f.branch" :items="D.branches" label="Филиал" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-map-marker-outline"></v-select></v-col>
-              <v-col cols="12" sm="6" lg="4"><v-select v-model="f.format" :items="['Оффлайн','Онлайн']" label="Формат обучения" clearable variant="solo" flat density="comfortable" hide-details prepend-inner-icon="mdi-laptop"></v-select></v-col>
-            </v-row>
-          </v-expand-transition>
-          <div class="d-flex flex-wrap align-center ga-2 mt-4">
-            <v-btn variant="text" color="primary" rounded="pill" :prepend-icon="more ? 'mdi-chevron-up' : 'mdi-tune-variant'" @click="more=!more">{{ more ? 'Скрыть фильтры' : 'Ещё фильтры' }}</v-btn>
-            <v-chip variant="outlined" size="small" prepend-icon="mdi-filter-check-outline">Главная Воронка · прошли валидацию</v-chip>
-            <v-chip v-for="(v,k) in activeFilters" :key="k" size="small" closable color="primary" variant="flat" @click:close="f[k]=null">{{ v }}</v-chip>
-            <v-btn v-if="Object.keys(activeFilters).length" size="small" variant="text" rounded="pill" @click="resetFilters">Сбросить всё</v-btn>
-          </div>
-        </v-card-text>
-      </v-card>
-
-      <!-- KPI -->
-      <v-row class="mb-2">
-        <v-col v-for="(k, i) in kpis" :key="k.label" cols="12" sm="6" lg="3">
-          <div class="kpi" :class="k.cls">
-            <div class="d-flex align-center justify-space-between">
-              <span class="label">{{ k.label }}</span>
-              <span class="icon-blob"><v-icon size="24">{{ k.icon }}</v-icon></span>
-            </div>
-            <div class="display kpi-num">{{ k.value }}</div>
-            <div class="text-body-2 muted">{{ k.note }}</div>
-            <div v-if="page==='closed'" class="d-flex justify-space-between text-body-2 mt-2 pt-2" style="border-top:1px solid rgba(0,0,0,.08)">
-              <span>Актуально сейчас: <b>{{ k.actual }}</b></span>
-              <span style="font-weight:600">{{ k.delta ? '+' + k.delta + ' поздние' : 'без изменений' }}</span>
-            </div>
-          </div>
-        </v-col>
-      </v-row>
-
-      <!-- КВАЛИФИКАЦИЯ -->
-      <v-card class="m3-card mb-6" flat>
-        <v-card-text class="pa-6">
-          <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
-            <div>
-              <div class="headline" style="font-size:22px">Квалификация лидов</div>
-              <div class="text-body-2 muted">Неквал — лид в статусе «не реализовано» с одной из выбранных причин отказа</div>
-            </div>
-            <v-btn size="small" variant="text" rounded="pill" prepend-icon="mdi-restore" @click="nonQual = D.nonQualDefault.slice()">По умолчанию</v-btn>
-          </div>
-          <v-row>
-            <v-col cols="12" lg="5">
-              <v-autocomplete v-model="nonQual" :items="D.lossAll" label="Причины отказа = неквалифицированный лид" multiple chips closable-chips variant="solo" flat density="comfortable" hide-details></v-autocomplete>
-              <div class="text-caption muted mt-2">Выбрано {{ nonQual.length }} из {{ D.lossAll.length }} · выбор сохраняется в браузере</div>
-              <v-row dense class="mt-3">
-                <v-col cols="4"><div class="stat"><div class="label">Всего</div><div class="display" style="font-size:30px">{{ cur.leads }}</div></div></v-col>
-                <v-col cols="4"><div class="stat" style="background:var(--primary-cont)"><div class="label">Квал</div><div class="display" style="font-size:30px">{{ cur.leads - cur.nonQual }}</div><div class="text-body-2 font-weight-bold">{{ pct(cur.leads - cur.nonQual, cur.leads) }}</div></div></v-col>
-                <v-col cols="4"><div class="stat"><div class="label">Неквал</div><div class="display" style="font-size:30px">{{ cur.nonQual }}</div><div class="text-body-2 font-weight-bold">{{ pct(cur.nonQual, cur.leads) }}</div></div></v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="12" sm="5" lg="3"><e-chart :option="qualOpt" height="250px"></e-chart></v-col>
-            <v-col cols="12" sm="7" lg="4"><div class="label mb-1">Неквал по причинам</div><e-chart :option="nqOpt" height="240px"></e-chart></v-col>
-          </v-row>
-        </v-card-text>
-      </v-card>
-
-      <!-- ВОРОНКА -->
-      <v-row class="mb-2">
-        <v-col cols="12" md="7">
-          <v-card class="m3-card-white h-100" flat>
-            <v-card-text class="pa-6">
-              <div class="headline" style="font-size:22px">Воронка открытых уроков</div>
-              <div class="text-body-2 muted mb-2">Доходимость {{ pct(cur.came, cur.rec) }} · ОУ → продажа {{ pct(cur.enr, cur.came) }} · сквозная {{ pct(cur.enr, cur.rec) }}</div>
-              <e-chart :option="funnelOpt" height="250px"></e-chart>
-              <div class="d-flex flex-wrap ga-2 mt-3">
-                <div v-for="x in extras" :key="x.label" class="stat flex-grow-1" style="background:var(--sc-low);min-width:130px">
-                  <div class="text-caption muted">{{ x.label }}</div>
-                  <div class="headline" style="font-size:22px">{{ x.value }}</div>
-                </div>
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="5">
-          <v-card class="m3-card-white h-100" flat>
-            <v-card-text class="pa-6">
-              <div class="headline" style="font-size:22px">{{ page==='live' ? 'Причины отказа' : 'Динамика закрытых месяцев' }}</div>
-              <div class="text-body-2 muted mb-2">{{ page==='live' ? 'Loss reason у записанных на ОУ · топ-10' : 'зафиксированные значения' }}</div>
-              <e-chart v-if="page==='live'" :option="lossOpt" height="340px"></e-chart>
-              <e-chart v-else :option="trendOpt" height="340px"></e-chart>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- ДОЖИМ -->
-      <v-card class="m3-card-white mt-4" flat>
-        <v-card-text class="pa-6">
-          <div class="headline" style="font-size:22px">Дожим</div>
-          <div class="text-body-2 muted mb-4">по пришедшим на ОУ · флажок «Был в дожиме» · доля дожима {{ pct(cur.dz, cur.came) }} · конверсия дожима {{ pct(cur.dzEnr, cur.dz) }}</div>
-          <v-row>
-            <v-col cols="12" lg="4">
-              <v-row dense>
-                <v-col v-for="x in dzStats" :key="x.label" cols="6">
-                  <div class="stat" style="background:var(--sc-low)">
-                    <div class="text-caption muted">{{ x.label }}</div>
-                    <div class="headline" style="font-size:24px">{{ x.value }}</div>
-                    <div class="text-caption muted" v-if="x.note">{{ x.note }}</div>
-                  </div>
-                </v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="12" sm="6" lg="4"><div class="label mb-1">Продажи: с дожимом и без</div><e-chart :option="dzSalesOpt" height="260px"></e-chart></v-col>
-            <v-col cols="12" sm="6" lg="4"><div class="label mb-1">Причины отказа после дожима</div><e-chart :option="dzLossOpt" height="260px"></e-chart></v-col>
-          </v-row>
-        </v-card-text>
-      </v-card>
-
-      <!-- РАЗРЕЗЫ -->
-      <v-card class="m3-card mt-4" flat>
-        <v-card-text class="pa-6">
-          <div class="d-flex flex-wrap align-center justify-space-between ga-4 mb-5">
-            <div class="headline" style="font-size:26px">Разрезы</div>
-            <v-btn-toggle v-model="cut" mandatory rounded="pill" color="primary" variant="outlined" divided class="seg">
-              <v-btn value="course" prepend-icon="mdi-school-outline">Курсы</v-btn>
-              <v-btn value="source" prepend-icon="mdi-bullhorn-outline">Источники</v-btn>
-              <v-btn value="campaign" prepend-icon="mdi-target">Кампании</v-btn>
-              <v-btn value="manager" prepend-icon="mdi-account-tie-outline">Менеджеры</v-btn>
-            </v-btn-toggle>
-          </div>
-
-          <div class="d-flex flex-wrap align-center ga-3 mb-4">
-            <template v-if="cut==='campaign'">
-              <v-btn-toggle v-model="campLevel" mandatory rounded="pill" density="compact" color="secondary" variant="tonal">
-                <v-btn value="cabinet">Кабинеты</v-btn><v-btn value="campaign">Кампании</v-btn>
-              </v-btn-toggle>
-              <v-divider vertical class="mx-1"></v-divider>
-            </template>
-            <span class="label">Показатель</span>
-            <v-chip-group v-model="metric" mandatory selected-class="bg-primary text-white" class="py-0">
-              <v-chip v-for="m in metricItems" :key="m.value" :value="m.value" variant="outlined" rounded="pill">{{ m.title }}</v-chip>
-            </v-chip-group>
-          </div>
-
-          <v-row>
-            <v-col cols="12" lg="7">
-              <div class="stat pa-5 h-100" style="border-radius:24px">
-                <div class="d-flex align-center justify-space-between mb-1">
-                  <div>
-                    <div class="headline" style="font-size:18px">Рейтинг · {{ metricTitle }}</div>
-                    <div class="text-caption muted">{{ isPctMetric ? 'только группы с записью на ОУ от 5 (квал % — от 10 лидов, конверсия дожима — от 3 дожатых)' : 'нажмите на столбец, чтобы отфильтровать дашборд' }}</div>
-                  </div>
-                  <v-btn-toggle v-model="rankMode" mandatory rounded="pill" density="compact" variant="tonal" color="primary">
-                    <v-btn value="top">Топ-10</v-btn><v-btn value="all">Все {{ cutRows.length }}</v-btn>
-                  </v-btn-toggle>
-                </div>
-                <e-chart :option="rankOpt" height="400px" @chart-click="p => selectGroup(p.name)"></e-chart>
-              </div>
-            </v-col>
-            <v-col cols="12" lg="5">
-              <div class="stat pa-5 h-100" style="border-radius:24px">
-                <div class="headline" style="font-size:18px">Объём × конверсия</div>
-                <div class="text-caption muted mb-1">по горизонтали — записано на ОУ, по вертикали — ОУ → продажа, размер — набор</div>
-                <e-chart :option="bubbleOpt" height="400px" @chart-click="p => selectGroup(p.data && p.data[3])"></e-chart>
-              </div>
-            </v-col>
-          </v-row>
-
-          <div v-if="cut==='manager'" class="stat pa-5 mt-4" style="border-radius:24px">
-            <div class="headline" style="font-size:18px">Результат по каждому менеджеру</div>
-            <div class="text-caption muted mb-1">из записанных на ОУ: куда пришёл каждый лид · сортировка по числу записанных</div>
-            <e-chart :option="managerStackOpt" height="460px" @chart-click="p => selectGroup(p.name)"></e-chart>
-          </div>
-
-          <div class="stat pa-5 mt-4" style="border-radius:24px">
-            <data-table :key="cut + campLevel" :rows="tableRows" :cols="tableCols" :search-label="searchLabel" :active="activeGroup" @select="selectGroup"></data-table>
-          </div>
-        </v-card-text>
-      </v-card>
-
-      <!-- ПРИЧИНЫ НЕ РЕАЛИЗОВАНО ПО КУРСАМ -->
-      <v-card class="m3-card mt-4" flat>
-        <v-card-text class="pa-6">
-          <div class="d-flex flex-wrap align-center justify-space-between ga-4 mb-2">
-            <div>
-              <div class="headline" style="font-size:26px">Причины «не реализовано» по курсам</div>
-              <div class="text-body-2 muted">{{ lossGroupHint }}</div>
-            </div>
-            <v-btn-toggle v-model="lossGroup" mandatory rounded="pill" color="primary" variant="outlined" divided class="seg">
-              <v-btn value="noOu" prepend-icon="mdi-calendar-remove-outline">Не записаны на ОУ</v-btn>
-              <v-btn value="rec" prepend-icon="mdi-calendar-check-outline">Записаны на ОУ</v-btn>
-            </v-btn-toggle>
-          </div>
-          <div class="d-flex flex-wrap align-center ga-3 mb-4">
-            <template v-if="lossGroup!=='noOu'">
-              <v-btn-toggle v-model="lossRecPart" mandatory rounded="pill" density="compact" color="secondary" variant="tonal">
-                <v-btn value="rec">Все записанные</v-btn><v-btn value="recNot">Не пришли</v-btn><v-btn value="recCame">Пришли (отказ после ОУ)</v-btn>
-              </v-btn-toggle>
-              <v-divider vertical class="mx-1"></v-divider>
-            </template>
-            <span class="label">Значения</span>
-            <v-btn-toggle v-model="lossView" mandatory rounded="pill" density="compact" color="primary" variant="tonal">
-              <v-btn value="count">Количество</v-btn><v-btn value="share">Доля внутри курса</v-btn>
-            </v-btn-toggle>
-            <v-spacer></v-spacer>
-            <span class="text-body-2 muted">Всего отказов: <b>{{ lossTotal }}</b></span>
-          </div>
-          <div class="stat pa-4" style="border-radius:24px">
-            <e-chart :option="lossHeatOpt" :height="lossHeatHeight" @chart-click="p => p.data && selectCourse(lossHeat.courses[p.data[1]])"></e-chart>
-          </div>
-          <div class="stat pa-5 mt-4" style="border-radius:24px">
-            <data-table :key="'loss' + lossKey" :rows="lossRows" :cols="lossCols" search-label="курс" default-sort="total" :active="f.course" @select="selectCourse"></data-table>
-          </div>
-        </v-card-text>
-      </v-card>
-
-      <div class="text-caption muted mt-6 mb-10">
-        Демо-данные в формате модели «Лид» (CRM → Лиды): 15 курсов, {{ D.sources.length }} источников, {{ D.managers.length }} менеджеров, {{ D.cabinets.length }} кабинетов, {{ D.campaigns.length }} кампаний.
-        Период — по дате открытого урока; «Пришло лидов», квал и неквал — по дате создания в AMOCRM.
-        <template v-if="page==='closed'">Итоги месяца — из снимка на дату закрытия; «Актуально сейчас» — из модели «Лид».</template>
-      </div>
-    </v-container>
-  </v-main>
-
-  <v-bottom-navigation v-if="!wide" v-model="page" grow color="primary">
-    <v-btn value="live"><v-icon>mdi-pulse</v-icon><span>Текущий</span></v-btn>
-    <v-btn value="closed"><v-icon>mdi-archive-lock-outline</v-icon><span>Итоги месяца</span></v-btn>
-  </v-bottom-navigation>
-
-  <v-snackbar v-model="snack" timeout="2500" rounded="pill">В примере выгрузка не подключена</v-snackbar>
-</v-app>
-</script>
+<aside class="side glass" id="side"></aside>
+<nav class="tabbar glass" id="tabbar"></nav>
+<main class="main" id="main"></main>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 
 <script>
-// ======================= ДЕМО-ДАННЫЕ =======================
-function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const R = rng(20261207);
-const pick = (a) => a[Math.floor(R() * a.length)];
-const wpick = (pairs) => { const tot = pairs.reduce((s, p) => s + p[1], 0); let x = R() * tot; for (const [v, w] of pairs) { x -= w; if (x <= 0) return v; } return pairs[pairs.length - 1][0]; };
-const pad = (n) => String(n).padStart(2, '0');
-const addDays = (iso, d) => { const t = new Date(iso + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); };
+/* =====================================================================
+   ДЕМО-ДАННЫЕ В ФОРМАТЕ МОДЕЛИ «ЛИД» + ТАБЛИЦА «ЗВОНКИ ЛИДА»
+   В рабочей версии всё это приходит от бэка (см. контракт API).
+   ===================================================================== */
+const MIN = 6e4, HR = 36e5, DAY = 864e5;
+const TODAY = Date.UTC(2026, 11, 10, 14, 30);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261210);
+const pick = a => a[Math.floor(R() * a.length)];
+const wpick = pairs => { const tot = pairs.reduce((s, p) => s + p[1], 0); let x = R() * tot; for (const [v, w] of pairs) { x -= w; if (x <= 0) return v; } return pairs[pairs.length - 1][0]; };
+const pad = n => String(n).padStart(2, '0');
+const ym = t => new Date(t).toISOString().slice(0, 7);
+const lognorm = med => med * Math.exp((R() + R() + R() - 1.5) * 1.4);
 
-const COURSES = [
-  ['DATA ANALYST УЗБ', 'DATA АНАЛИТИК УЗБ', ['Д. Каримов'], 1.2], ['DATA ANALYST РУС', 'DATA АНАЛИТИК РУС', ['Л. Ким'], 0.9],
-  ['FRONTEND УЗБ', 'FRONTEND УЗБ', ['Ж. Алиев'], 1.1], ['FRONTEND РУС', 'FRONTEND РУС', ['М. Пак'], 0.8],
-  ['BACKEND PYTHON УЗБ', 'PYTHON УЗБ', ['А. Юсупова'], 1.0], ['BACKEND PYTHON РУС', 'PYTHON РУС', ['Б. Турсунов'], 0.9],
-  ['ГРАФИЧЕСКИЙ ДИЗАЙН УЗБ', 'ГРАФ ДИЗАЙН УЗБ', ['С. Ахмедова'], 1.0], ['ГРАФИЧЕСКИЙ ДИЗАЙН РУС', 'ГРАФ ДИЗАЙН РУС', ['Е. Ли'], 0.7],
-  ['SMM УЗБ', 'SMM УЗБ', ['Н. Рашидов'], 0.8], ['SMM РУС', 'SMM РУС', ['О. Ганиева'], 0.6],
-  ['UX/UI ДИЗАЙН РУС', 'UX UI РУС', ['Е. Ли'], 0.6], ['JAVA РУС', 'JAVA РУС', ['Т. Хасанов'], 0.5],
-  ['FLUTTER УЗБ', 'FLUTTER УЗБ', ['Ш. Мирзаев'], 0.5], ['QA ТЕСТИРОВАНИЕ РУС', 'QA РУС', ['Т. Хасанов'], 0.45],
-  ['MOTION ДИЗАЙН УЗБ', 'MOTION УЗБ', ['С. Ахмедова'], 0.4]
-];
-const SRC_GROUPS = {
-  ig: { visit: .60, buy: .29, list: ['Instagram', 'Instagram Таргет', 'Instagram Direct', 'Instagram Stories', 'Instagram Reels', 'Instagram Лидформа', 'Instagram Блогер: Asal', 'Instagram Блогер: Jahongir', 'Instagram Блогер: Malika', 'Instagram Блогер: Bekzod', 'Instagram Комментарии', 'Instagram Био-ссылка', 'Instagram PROWEB Kids'] },
-  tg: { visit: .66, buy: .32, list: ['Telegram', 'Telegram Ads', 'Telegram бот', 'Telegram канал PROWEB', 'Telegram: IT Uzbekistan', 'Telegram: Daryo', 'Telegram: Kun.uz', 'Telegram: Ishonch IT', 'Telegram: Dasturchi', 'Telegram: Startup UZ', 'Telegram: Ish bor', 'Telegram: Talaba', 'Telegram PROWEB Kids'] },
-  fb: { visit: .54, buy: .25, list: ['Facebook', 'Facebook Лидформа', 'Facebook Messenger', 'Facebook Группы'] },
-  gg: { visit: .62, buy: .31, list: ['Google Поиск', 'Google КМС', 'YouTube Реклама', 'YouTube Канал PROWEB', 'Google Карты'] },
-  tt: { visit: .50, buy: .22, list: ['TikTok Ads', 'TikTok Органика', 'TikTok Блогер'] },
-  site: { visit: .70, buy: .34, list: ['Сайт: главная', 'Сайт: курс DATA', 'Сайт: курс FRONTEND', 'Сайт: курс PYTHON', 'Сайт: курс ДИЗАЙН', 'Сайт: квиз', 'Сайт: онлайн-чат', 'Сайт: блог', 'Лендинг ОУ'] },
-  call: { visit: .72, buy: .36, list: ['Входящий звонок', 'Обратный звонок', 'Колл-центр: обзвон базы'] },
-  off: { visit: .66, buy: .33, list: ['Ярмарка вакансий', 'IT-фестиваль', 'Партнёр: ТУИТ', 'Партнёр: WIUT', 'Партнёр: школы', 'Флаеры', 'Баннер Айбек', 'Баннер Чиланзар', 'День открытых дверей', 'Хакатон PROWEB', 'Партнёр: IT Park'] },
-  ref: { visit: .80, buy: .45, list: ['Рекомендация студента', 'Рекомендация выпускника', 'Реферальная программа', 'Сотрудник PROWEB'] },
-  etc: { visit: .58, buy: .26, list: ['OLX', 'hh.uz', 'Повторное обращение', 'Email-рассылка', 'SMS-рассылка', 'Push-уведомления', '2GIS', 'Яндекс Карты', 'Подкаст', 'Радио', 'Вебинар', 'Мастер-класс', 'Партнёр: банк', 'Не указан', 'Другое'] }
-};
-const D = {
-  today: '2026-12-07',
-  months: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'],
-  closed: ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10'],
-  open: ['2026-12', '2026-11'],
-  courses: COURSES.map(([name, short, teachers, k], i) => ({ name, short, teachers, k, days: [3 + (i % 5), 15 + (i % 7), 24 + (i % 4)].slice(0, k >= 0.8 ? 3 : 2) })),
-  sources: [], managers: ['Абдулазиз', 'Мадина', 'Тимур', 'Севара', 'Жасур', 'Дилноза', 'Бекзод', 'Нигора', 'Азиз', 'Камола', 'Рустам', 'Шахзода', 'Отабек', 'Малика', 'Санжар', 'Гулноза', 'Улугбек', 'Феруза', 'Сардор', 'Лола'],
-  branches: ['Айбек 1', 'Айбек 2', 'Чиланзар'],
-  lossRefuse: [['Не пришёл на ОУ', .55], ['Передумал', .2], ['Не устроило время', .15], ['Дорого', .1]],
-  lossAfter: [['Дорого', .35], ['Выбрал другой центр', .25], ['Не устроило время', .2], ['Передумал', .2]],
-  lossNoOu: [['Не дозвонились', .16], ['Неактуально', .12], ['Ошибочная заявка', .1], ['Дубль', .08], ['Спам', .06], ['Не целевой возраст', .07], ['Другой город', .06], ['Хотел бесплатно', .06], ['Ищет работу, а не учёбу', .05], ['Не тот курс', .05], ['Нет бюджета', .05], ['Не отвечает после первого контакта', .05], ['Уже учится в другом центре', .04], ['Неверный номер', .03], ['Ребёнок младше 14 лет', .02]],
-  nonQualDefault: ['Ошибочная заявка', 'Дубль', 'Спам', 'Не целевой возраст', 'Неверный номер'],
-  leads: []
-};
-// источники с убывающими весами (распределение как в жизни: несколько крупных и длинный хвост)
-let rank = 0;
-const srcOrder = [];
-Object.entries(SRC_GROUPS).forEach(([g, o]) => o.list.forEach((name, i) => srcOrder.push({ name, group: g, visit: o.visit, buy: o.buy, base: i })));
-const GM = { ig: 3, tg: 2, site: 1.4, fb: 1, gg: 1, call: 1, ref: 1, off: 0.8, tt: 0.6, etc: 0.5 };
-srcOrder.sort((a, b) => a.base - b.base || GM[b.group] - GM[a.group]);
-D.sources = srcOrder.map(s => Object.assign(s, { w: GM[s.group] / Math.pow(++rank, 0.95) }));
-D.lossAll = [...new Set([].concat(D.lossRefuse, D.lossAfter, D.lossNoOu).map(x => x[0]))].sort((a, b) => a.localeCompare(b, 'ru'));
-D.cabinets = ['Meta · PROWEB Main', 'Meta · PROWEB UZ', 'Meta · PROWEB RU', 'Telegram Ads · PROWEB', 'Google Ads · PROWEB', 'TikTok Ads · PROWEB', 'Без рекламного кабинета'];
-const mgrK = {}; D.managers.forEach(m => mgrK[m] = 0.8 + R() * 0.4);
-const srcPairs = D.sources.map(s => [s, s.w]);
+const STATUSES = ['Неразобранное', 'Новые лиды', 'База лидов', 'Взят в проработку', 'Не отв. нап в ТГ/СМС', 'Квалификация лида', 'Встреча назначена',
+  'Проведена консультация', 'Приглашен на ОУ', 'Не предупредил', 'Пришел на ОУ', 'Дожим', 'Пробный урок', 'Бронь', 'Набор', 'Не реализовано'];
+const S = Object.fromEntries(STATUSES.map((s, i) => [s, i]));
+const LOST = 15, WON = 14;
+// группы этапов для сквозной воронки: «дошёл до этапа или дальше»
+// «Воронка по фактам»: каждый шаг — поле модели «Лид» или запись в таблице звонков, без восстановления истории
+const FACTS = [['Пришло лидов', 'Дата создания в AMOCRM'], ['Квал', 'Текущий статус + Loss reason'], ['Был исходящий звонок', 'Звонки: call_out'], ['Дозвонились', 'Звонки: duration > 0'],
+  ['Записан на ОУ', 'Дата открытого урока заполнена'], ['Пришёл на ОУ', 'Open lesson visited'], ['Дожимали', 'флажок «Дожимали»'], ['Набор', 'Текущий статус = Набор']];
 
-function adOf(src, course) {
-  const uz = course.name.endsWith('УЗБ');
-  if (src.group === 'ig' || src.group === 'fb') {
-    const cab = R() < 0.3 ? 'Meta · PROWEB Main' : (uz ? 'Meta · PROWEB UZ' : 'Meta · PROWEB RU');
-    return [cab, course.short + ' ' + wpick([['ОУ КОНВЕРСИЯ', .45], ['ЛИДФОРМА', .25], ['РЕТАРГЕТ', .15], ['ОХВАТ', .15]])];
-  }
-  if (src.group === 'tg' && R() < 0.6) return ['Telegram Ads · PROWEB', 'TG ADS ' + course.short];
-  if (src.group === 'gg') return ['Google Ads · PROWEB', (R() < 0.6 ? 'GOOGLE ПОИСК ' : 'YOUTUBE ') + course.short];
-  if (src.group === 'tt') return ['TikTok Ads · PROWEB', 'TT ' + course.short];
-  return ['Без рекламного кабинета', 'без UTM'];
+const COURSES = [['DATA ANALYST УЗБ', 'DATA АНАЛИТИК УЗБ', 1.2], ['DATA ANALYST РУС', 'DATA АНАЛИТИК РУС', .9], ['FRONTEND УЗБ', 'FRONTEND УЗБ', 1.1], ['FRONTEND РУС', 'FRONTEND РУС', .8],
+  ['BACKEND PYTHON УЗБ', 'PYTHON УЗБ', 1], ['BACKEND PYTHON РУС', 'PYTHON РУС', .9], ['ГРАФИЧЕСКИЙ ДИЗАЙН УЗБ', 'ГРАФ ДИЗАЙН УЗБ', 1], ['ГРАФИЧЕСКИЙ ДИЗАЙН РУС', 'ГРАФ ДИЗАЙН РУС', .7],
+  ['SMM УЗБ', 'SMM УЗБ', .8], ['SMM РУС', 'SMM РУС', .6], ['UX/UI ДИЗАЙН РУС', 'UX UI РУС', .6], ['JAVA РУС', 'JAVA РУС', .5], ['FLUTTER УЗБ', 'FLUTTER УЗБ', .5],
+  ['QA ТЕСТИРОВАНИЕ РУС', 'QA РУС', .45], ['ВИДЕОМОНТАЖ УЗБ', 'ВМ УЗБ', .7]].map(([name, short, k], i) => ({ name, short, k, i, visitK: 0.9 + ((i * 37) % 23) / 100 }));
+const SRC = {
+  ig: { visit: .60, nq: .14, list: ['Instagram', 'Instagram Таргет', 'Instagram Direct', 'Instagram Stories', 'Instagram Reels', 'Instagram Лидформа', 'Instagram Блогер: Asal', 'Instagram Блогер: Jahongir', 'Instagram Блогер: Malika', 'Instagram Блогер: Bekzod', 'Instagram Комментарии', 'Instagram Био-ссылка', 'Instagram PROWEB Kids'] },
+  tg: { visit: .66, nq: .10, list: ['Telegram', 'Telegram Ads', 'Telegram бот', 'Telegram канал PROWEB', 'Telegram: IT Uzbekistan', 'Telegram: Daryo', 'Telegram: Kun.uz', 'Telegram: Ishonch IT', 'Telegram: Dasturchi', 'Telegram: Startup UZ', 'Telegram: Ish bor', 'Telegram: Talaba', 'Telegram PROWEB Kids'] },
+  fb: { visit: .54, nq: .22, list: ['Facebook', 'Facebook Лидформа', 'Facebook Messenger', 'Facebook Группы'] },
+  gg: { visit: .62, nq: .09, list: ['Google Поиск', 'Google КМС', 'YouTube Реклама', 'YouTube Канал PROWEB', 'Google Карты'] },
+  tt: { visit: .50, nq: .26, list: ['TikTok Ads', 'TikTok Органика', 'TikTok Блогер'] },
+  site: { visit: .70, nq: .07, list: ['Сайт: главная', 'Сайт: курс DATA', 'Сайт: курс FRONTEND', 'Сайт: курс PYTHON', 'Сайт: курс ДИЗАЙН', 'Сайт: квиз', 'Сайт: онлайн-чат', 'Сайт: блог', 'Лендинг ОУ'] },
+  call: { visit: .72, nq: .05, list: ['Входящий звонок', 'Обратный звонок', 'Колл-центр: обзвон базы'] },
+  off: { visit: .66, nq: .06, list: ['Ярмарка вакансий', 'IT-фестиваль', 'Партнёр: ТУИТ', 'Партнёр: WIUT', 'Партнёр: школы', 'Флаеры', 'Баннер Айбек', 'Баннер Чиланзар', 'День открытых дверей', 'Хакатон PROWEB', 'Партнёр: IT Park'] },
+  ref: { visit: .80, nq: .03, list: ['Рекомендация студента', 'Рекомендация выпускника', 'Реферальная программа', 'Сотрудник PROWEB'] },
+  etc: { visit: .58, nq: .18, list: ['OLX', 'hh.uz', 'Повторное обращение', 'Email-рассылка', 'SMS-рассылка', 'Push-уведомления', '2GIS', 'Яндекс Карты', 'Подкаст', 'Радио', 'Вебинар', 'Мастер-класс', 'Партнёр: банк', 'Не указан', 'Другое'] }
+};
+const GM = { ig: 3, tg: 2, site: 1.4, fb: 1, gg: 1, call: 1, ref: 1, off: .8, tt: .6, etc: .5 };
+const SOURCES = [];
+Object.entries(SRC).forEach(([g, o]) => o.list.forEach((name, i) => SOURCES.push({ name, g, base: i })));
+SOURCES.sort((a, b) => a.base - b.base || GM[b.g] - GM[a.g]);
+SOURCES.forEach((s, i) => { s.w = GM[s.g] / Math.pow(i + 1, .95); });
+const MANAGERS = ['Абдулазиз', 'Жахонгир', 'Мадина', 'Тимур', 'Севара', 'Жасур', 'Дилноза', 'Бекзод', 'Нигора', 'Азиз', 'Камола', 'Рустам', 'Шахзода', 'Отабек', 'Малика', 'Санжар', 'Гулноза', 'Улугбек', 'Феруза', 'Сардор']
+  .map((name, i) => ({ name, speed: [3, 5, 7, 10, 14, 20, 30, 45, 90, 180][i % 10] * (0.8 + R() * 0.5), remind: .45 + R() * .5, skill: .82 + R() * .36, neglect: .01 + (i % 7 === 3 ? .07 : R() * .03), never: i % 9 === 4 ? .09 : .015 }));
+const BRANCHES = ['Айбек 1', 'Айбек 2', 'Чиланзар'];
+const NQ_REASONS = ['Ошибочная заявка', 'Дубль', 'Спам', 'Не целевой возраст', 'Неверный номер', 'Ребёнок младше 14 лет'];
+const EARLY = [['Неактуально', 3], ['Нет бюджета', 2], ['Не тот курс', 2], ['Хотел бесплатно', 2], ['Ищет работу, а не учёбу', 1], ['Другой город', 1], ['Уже учится в другом центре', 1]];
+const CONSULT = [['Дорого', 3], ['Нет бюджета', 2], ['Не тот курс', 1], ['Не устроило расписание', 2]];
+const BEFORE_OU = [['Передумал', 3], ['Не устроило время', 2]];
+const AFTER_OU = [['Дорого', 4], ['Выбрал другой центр', 3], ['Не устроило время', 2], ['Передумал', 2], ['Нет мест в группе', 1]];
+const LOSS_ALL = [...new Set(NQ_REASONS.concat(['Не дозвонились', 'Не отвечает после первого контакта', 'Не пришёл на ОУ'], [EARLY, CONSULT, BEFORE_OU, AFTER_OU].flat().map(x => x[0])))].sort((a, b) => a.localeCompare(b, 'ru'));
+const NQ_DEFAULT = ['Ошибочная заявка', 'Дубль', 'Спам', 'Не целевой возраст', 'Неверный номер'];
+const CABINETS = ['Meta · PROWEB Main', 'Meta · PROWEB UZ', 'Meta · PROWEB RU', 'Telegram Ads · PROWEB', 'Google Ads · PROWEB', 'TikTok Ads · PROWEB', 'Без рекламного кабинета'];
+function adOf(src, c) {
+  const uz = c.name.endsWith('УЗБ');
+  if (src.g === 'ig' || src.g === 'fb') return [R() < .3 ? CABINETS[0] : (uz ? CABINETS[1] : CABINETS[2]), c.short + ' ' + wpick([['ОУ КОНВЕРСИЯ', .45], ['ЛИДФОРМА', .25], ['РЕТАРГЕТ', .15], ['ОХВАТ', .15]])];
+  if (src.g === 'tg' && R() < .6) return [CABINETS[3], 'TG ADS ' + c.short];
+  if (src.g === 'gg') return [CABINETS[4], (R() < .6 ? 'GOOGLE ПОИСК ' : 'YOUTUBE ') + c.short];
+  if (src.g === 'tt') return [CABINETS[5], 'TT ' + c.short];
+  return [CABINETS[6], 'без UTM'];
 }
-let nextId = 28600000;
-function makeLead(o) {
-  const src = wpick(srcPairs);
-  const course = o.courseObj || pick(D.courses);
-  const [cabinet, campaign] = adOf(src, course);
-  const manager = pick(D.managers);
-  return Object.assign({
-    id: nextId += 1 + Math.floor(R() * 30), pipeline: 'Главная Воронка', valid: R() > 0.05,
-    source: src.name, src, cabinet, campaign, course: course.name, manager,
-    branch: wpick([['Айбек 1', .45], ['Айбек 2', .3], ['Чиланзар', .25]]), format: R() < .72 ? 'Оффлайн' : 'Онлайн',
-    ouDate: null, ouTime: null, teacher: null, visited: false, wasDozhim: false, status: 'Взят в работу', prevStatus: 'Неразобранное', loss: null, fixed: null
-  }, o);
-}
-D.months.forEach((m, mi) => {
-  const isClosed = D.closed.includes(m);
-  const season = [0.8, 0.75, 0.9, 1.15, 1.1, 1.05, 1.0][mi];
-  D.courses.forEach(course => {
-    course.days.forEach((day, di) => {
-      const ouDate = m + '-' + pad(day);
-      const happened = ouDate <= D.today;
-      const teacher = course.teachers[di % course.teachers.length];
-      const n = Math.round((6 + R() * 6) * course.k * season);
-      for (let i = 0; i < n; i++) {
-        const L = makeLead({ courseObj: course, ouDate, ouTime: '19:30', teacher });
-        delete L.courseObj;
-        L.created = addDays(ouDate, -(1 + Math.floor(R() * 12)));
-        L.prevStatus = 'Приглашен на ОУ'; L.status = 'Приглашен на ОУ';
-        const k = mgrK[L.manager];
-        if (happened) {
-          L.visited = R() < L.src.visit * k;
-          if (L.visited) {
-            const x = R();
-            if (x < L.src.buy * k) { L.status = 'Набор'; L.wasDozhim = R() < 0.5; L.prevStatus = L.wasDozhim ? 'Дожим' : 'Думает'; }
-            else if (x < L.src.buy * k + 0.27) { L.status = 'не реализовано'; L.wasDozhim = R() < 0.6; L.prevStatus = L.wasDozhim ? 'Дожим' : 'Думает'; L.loss = wpick(D.lossAfter); }
-            else if (R() < 0.5) { L.status = 'Дожим'; L.prevStatus = 'Думает'; L.wasDozhim = true; }
-            else L.status = 'Думает';
-          } else if (R() < 0.6) { L.status = 'не реализовано'; L.loss = wpick(D.lossRefuse); }
+const MONTHS = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+const CLOSED = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10'];
+const MRU = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const mTitle = m => MRU[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const nextM = m => { let y = +m.slice(0, 4), mo = +m.slice(5) + 1; if (mo > 12) { mo = 1; y++; } return y + '-' + pad(mo); };
+const closeT = m => Date.parse(nextM(m) + '-15T00:00:00Z');
+const fmtDate = t => { const d = new Date(t); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); };
+// расписание открытых уроков: 2–3 ОУ на курс в месяц
+const OU = COURSES.map(c => { const out = []; ['2026-05', ...MONTHS, '2027-01'].forEach(m => [3 + c.i % 5, 13 + c.i % 6, 23 + c.i % 5].slice(0, c.k >= .8 ? 3 : 2).forEach((d, j) => out.push(Date.parse(m + '-' + pad(d) + 'T' + (j % 2 ? '15:00' : '19:30') + ':00Z')))); return out.sort((a, b) => a - b); });
+const nextOU = (c, t) => OU[c.i].find(x => x >= t + DAY);
+
+let NID = 28600000, CID = 42700000;
+const LEADS = [];
+function simulate(created) {
+  const src = wpick(SOURCES.map(s => [s, s.w])), c = wpick(COURSES.map(x => [x, x.k])), mg = pick(MANAGERS);
+  const [cabinet, campaign] = adOf(src, c), sg = SRC[src.g];
+  const L = { id: NID += 1 + Math.floor(R() * 20), created, pipeline: 'Главная Воронка', valid: R() > .05, source: src.name, srcG: src.g, cabinet, campaign,
+    course: c.name, manager: mg.name, branch: wpick([['Айбек 1', .45], ['Айбек 2', .3], ['Чиланзар', .25]]), format: R() < .72 ? 'Оффлайн' : 'Онлайн', ouAt: null, ev: [], calls: [] };
+  let t = created, st = 0;
+  const STOP = {};
+  const ev = (time, s, loss) => { if (time > TODAY) throw STOP; t = time; st = s; L.ev.push({ t: time, s, loss: loss || null }); };
+  const call = (time, dir, ans, minD, maxD) => { if (time > TODAY) throw STOP; L.calls.push({ id: CID += 1 + Math.floor(R() * 5), at: time, dir, dur: ans ? Math.round(minD + R() * (maxD - minD)) : 0, st, mgr: mg.name }); return ans; };
+  const neglect = () => { if (R() < mg.neglect) throw STOP; };
+  const lose = (time, pairs, reason) => ev(time, LOST, reason || wpick(pairs));
+  const incoming = () => { if (R() < .22) { const at = t + R() * DAY; const missed = R() < .28; call(at, 'in', !missed, 20, 180); if (missed && R() < .62) call(at + (4 + R() * (mg.speed > 40 ? 240 : 70)) * MIN, 'out', R() < .7, 30, 200); } };
+  try {
+    ev(created, 0);
+    ev(created + (1 + R() * 20) * MIN, R() < .15 ? 2 : 1);
+    if (R() < mg.never) { ev(t + 3 * DAY, 2); neglect(); lose(t + 10 * DAY, null, 'Неактуально'); return L; }
+    // первый контакт: несколько попыток дозвониться
+    let at = t + lognorm(mg.speed) * MIN, ok = false;
+    for (let a = 0; a < 3 && !ok; a++) {
+      if (a === 0) { L.ev.push({ t: at, s: 3 }); if (at > TODAY) { L.ev.pop(); throw STOP; } st = 3; t = at; }
+      ok = call(at, 'out', R() < .62, 40, 300);
+      at += [3 * HR, DAY, DAY][a];
+    }
+    if (!ok) {
+      ev(at, 4); neglect();
+      if (R() < .38) { call(t + (1 + R() * 2) * DAY, 'out', true, 40, 240); } else { lose(t + 3 * DAY, null, R() < .7 ? 'Не дозвонились' : 'Не отвечает после первого контакта'); return L; }
+    }
+    ev(t + (10 + R() * 120) * MIN, 5); incoming();
+    if (R() < sg.nq) { lose(t + R() * HR, null, pick(NQ_REASONS)); return L; }
+    if (R() < .12) { lose(t + R() * DAY, EARLY); return L; }
+    neglect();
+    if (R() < .45) {
+      ev(t + (4 + R() * 30) * HR, 6); call(t, 'out', R() < .85, 30, 120);
+      ev(t + (1 + R() * 2) * DAY, 7);
+      if (R() < .15) { lose(t + DAY, CONSULT); return L; }
+      neglect();
+    }
+    const ouAt = nextOU(c, t); L.ouAt = ouAt;
+    ev(t + (5 + R() * 60) * MIN, 8); incoming();
+    // напоминание перед ОУ
+    let reminded = false;
+    if (R() < mg.remind) { reminded = call(ouAt - (2 + R() * 22) * HR, 'out', R() < .78, 25, 120); if (R() < .3) reminded = call(ouAt - (1 + R()) * HR, 'out', R() < .7, 15, 60) || reminded; }
+    if (R() < .1) { lose(ouAt - (2 + R() * 20) * HR, BEFORE_OU); return L; }
+    const pVisit = Math.min(.95, sg.visit * mg.skill * c.visitK * (reminded ? 1.16 : .78));
+    if (R() > pVisit) {
+      if (R() < .58) { ev(ouAt + (1 + R() * 3) * HR, 9); call(t + (12 + R() * 24) * HR, 'out', R() < .6, 30, 150); neglect(); if (R() < .55) lose(t + (1 + R() * 3) * DAY, null, 'Не пришёл на ОУ'); }
+      else if (R() < .4) lose(ouAt + (2 + R() * 30) * HR, BEFORE_OU);
+      else if (R() < .7) { call(ouAt + (10 + R() * 30) * HR, 'out', R() < .6, 20, 120); lose(t + (1 + R() * 3) * DAY, null, 'Не пришёл на ОУ'); }
+      return L;
+    }
+    ev(ouAt + 2 * HR, 10); incoming();
+    if (R() < .17 * mg.skill) { ev(t + (12 + R() * 24) * HR, 13); call(t, 'out', true, 120, 400); ev(t + (1 + R() * 3) * DAY, WON); return L; }
+    if (R() < .7) {
+      ev(t + (6 + R() * 30) * HR, 11);
+      for (let k = 0; k < 7; k++) {
+        const ans = call(t + (8 + R() * 40) * HR, 'out', R() < .72, 60, 420);
+        t = L.calls[L.calls.length - 1].at;
+        if (!ans) continue;
+        const pBuy = (.13 - k * .012) * mg.skill;
+        if (R() < pBuy) {
+          if (R() < .3) { ev(t + (1 + R() * 2) * DAY, 12); call(t + DAY, 'out', true, 60, 200); }
+          ev(t + (6 + R() * 24) * HR, 13); ev(t + (1 + R() * 3) * DAY, WON); return L;
         }
-        if (isClosed) {
-          L.fixed = { status: L.status, visited: L.visited, manager: L.manager, wasDozhim: L.wasDozhim };
-          if (L.status === 'Набор' && R() < 0.09) { L.fixed.status = 'Дожим'; L.wasDozhim = L.fixed.wasDozhim = true; }
-        }
-        D.leads.push(L);
+        if (R() < .09) { lose(t + R() * DAY, AFTER_OU); return L; }
+        neglect();
       }
-    });
-  });
-  const extra = Math.round(520 * season);
-  for (let i = 0; i < extra; i++) {
-    const created = m + '-' + pad(1 + Math.floor(R() * 28));
-    if (created > D.today) continue;
-    const L = makeLead({ created });
-    const x = R();
-    if (x < 0.035) { L.status = 'Набор'; L.prevStatus = 'Взят в работу'; }
-    else if (x < 0.7) { L.status = 'не реализовано'; L.loss = wpick(D.lossNoOu); }
-    if (isClosed) L.fixed = { status: L.status, visited: false, manager: L.manager, wasDozhim: false };
-    D.leads.push(L);
+      if (R() < .75) lose(t + 2 * DAY, null, 'Передумал');
+      return L;
+    }
+    neglect();
+    if (R() < .55) lose(t + (1 + R() * 3) * DAY, AFTER_OU);
+  } catch (e) { if (e !== STOP) throw e; }
+  // старые открытые лиды менеджеры со временем закрывают
+  const last = L.ev[L.ev.length - 1];
+  if (last && last.s !== WON && last.s !== LOST) {
+    const close = Math.max(last.t, ...L.calls.map(c => c.at)) + (5 + R() * 14) * DAY;
+    if (close <= TODAY && R() < .93) L.ev.push({ t: close, s: LOST, loss: last.s >= 8 ? 'Передумал' : 'Неактуально' });
+  }
+  return L;
+}
+MONTHS.forEach((m, mi) => {
+  const season = [.8, .75, .9, 1.15, 1.1, 1.05, 1][mi], n = Math.round(700 * season), start = Date.parse(m + '-01T00:00:00Z');
+  for (let i = 0; i < n; i++) {
+    const created = start + Math.floor(R() * 28) * DAY + (8 + R() * 15) * HR;
+    if (created > TODAY) continue;
+    LEADS.push(simulate(created));
   }
 });
-D.campaignCabinet = {};
-D.leads.forEach(L => { D.campaignCabinet[L.campaign] = L.cabinet; });
-D.campaigns = Object.keys(D.campaignCabinet).sort((a, b) => a.localeCompare(b, 'ru'));
-
-const MONTHS_RU = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-const monthTitle = (m) => MONTHS_RU[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
-const nextMonth = (m) => { let y = +m.slice(0, 4), mo = +m.slice(5) + 1; if (mo > 12) { mo = 1; y++; } return y + '-' + pad(mo); };
-const closeDate = (m) => { const n = nextMonth(m); return '15.' + n.slice(5) + '.' + n.slice(0, 4); };
-
-// ======================= РАСЧЁТ ПО ПРАВИЛАМ МЕХАНИКИ =======================
-const newR = () => ({ leads: 0, nonQual: 0, rec: 0, came: 0, enr: 0, nsRefuse: 0, nsWork: 0, after: 0, work: 0, noOu: 0, dz: 0, dzEnr: 0, dzRefuse: 0, dzNow: 0, lossNoOu: 0, lossRec: 0, lessons: new Set() });
-const CUTS = ['course', 'source', 'cabinet', 'campaign', 'manager'];
-function analyze(month, f, mode) {
-  const nq = new Set(f.nq || []);
-  const T = newR(), G = { course: {}, source: {}, cabinet: {}, campaign: {}, manager: {} }, loss = {}, nqR = {}, dzLoss = {};
-  const LC = { noOu: {}, rec: {}, recNot: {}, recCame: {} };
-  const addLC = (grp, c, r) => { const o = LC[grp][c] || (LC[grp][c] = {}); o[r] = (o[r] || 0) + 1; };
-  for (const L of D.leads) {
-    if (!L.valid || L.pipeline !== 'Главная Воронка') continue;
-    const s = mode === 'fixed' && L.fixed ? L.fixed : L;
-    if ((f.course && L.course !== f.course) || (f.source && L.source !== f.source) || (f.campaign && L.campaign !== f.campaign)
-      || (f.cabinet && L.cabinet !== f.cabinet) || (f.branch && L.branch !== f.branch) || (f.format && L.format !== f.format)
-      || (f.manager && s.manager !== f.manager)) continue;
-    const inLead = L.created && L.created.slice(0, 7) === month;
-    const inRec = L.ouDate && L.ouDate.slice(0, 7) === month;
-    if (!inLead && !inRec) continue;
-    const keys = { course: L.course, source: L.source, cabinet: L.cabinet, campaign: L.campaign, manager: s.manager };
-    const targets = [T];
-    for (const c of CUTS) targets.push(G[c][keys[c]] || (G[c][keys[c]] = newR()));
-    const isNq = s.status === 'не реализовано' && nq.has(L.loss);
-    for (const t of targets) {
-      if (inLead) {
-        t.leads++; if (isNq) t.nonQual++; if (s.status === 'Набор' && !s.visited && !L.ouDate) t.noOu++;
-        if (!L.ouDate && s.status === 'не реализовано') t.lossNoOu++;
-      }
-      if (inRec) {
-        t.rec++; t.lessons.add(L.ouDate + ' ' + L.ouTime);
-        if (s.status === 'не реализовано') t.lossRec++;
-        if (s.visited) {
-          t.came++;
-          if (s.status === 'Набор') t.enr++; else if (s.status === 'не реализовано') t.after++; else { t.work++; if (s.status === 'Дожим') t.dzNow++; }
-          if (s.wasDozhim) { t.dz++; if (s.status === 'Набор') t.dzEnr++; else if (s.status === 'не реализовано') t.dzRefuse++; }
-        }
-        else if (s.status === 'не реализовано') t.nsRefuse++; else t.nsWork++;
-      }
-    }
-    if (inLead && isNq) nqR[L.loss] = (nqR[L.loss] || 0) + 1;
-    if (inRec && s.status === 'не реализовано' && L.loss) {
-      loss[L.loss] = (loss[L.loss] || 0) + 1;
-      addLC('rec', L.course, L.loss); addLC(s.visited ? 'recCame' : 'recNot', L.course, L.loss);
-      if (s.visited && s.wasDozhim) dzLoss[L.loss] = (dzLoss[L.loss] || 0) + 1;
-    }
-    if (inLead && !L.ouDate && s.status === 'не реализовано' && L.loss) addLC('noOu', L.course, L.loss);
+// состояние лида на момент T (для текущих данных T = сейчас, для снимка месяца — дата закрытия)
+function stateAt(L, T) {
+  let s = null;
+  for (const e of L.ev) {
+    if (e.t > T) break;
+    if (!s) s = { status: e.s, prev: null, visited: false, dozh: false, loss: null, ouAt: null, updated: e.t, manager: L.manager };
+    else if (e.s !== s.status) { s.prev = s.status; s.status = e.s; }
+    s.updated = e.t;
+    if (e.s === 10) s.visited = true;
+    if (e.s === 11) s.dozh = true;
+    if (e.s === 8) s.ouAt = L.ouAt;
+    if (e.loss) s.loss = e.loss;
   }
-  T.loss = loss; T.nqReasons = nqR; T.groups = G; T.lossByCourse = LC; T.dzLoss = dzLoss;
-  return T;
+  if (s) for (const c of L.calls) if (c.at <= T && c.at > s.updated) s.updated = c.at;
+  return s;
+}
+LEADS.forEach(L => { L.ev.sort((a, b) => a.t - b.t); L.calls.sort((a, b) => a.at - b.at); L.cur = stateAt(L, Infinity); L.snaps = {}; });
+const snap = (L, T) => (T === Infinity ? L.cur : (L.snaps[T] !== undefined ? L.snaps[T] : (L.snaps[T] = stateAt(L, T))));
+
+/* =====================================================================
+   РАСЧЁТ ПОКАЗАТЕЛЕЙ ПО ПРАВИЛАМ МЕХАНИКИ (+ звонки)
+   ===================================================================== */
+const FC_BUCKETS = ['≤ 5 мин', '5–15 мин', '15–60 мин', '1–3 ч', '3–24 ч', '> 24 ч', 'не звонили'];
+const fcBucket = m => m == null ? 6 : m <= 5 ? 0 : m <= 15 ? 1 : m <= 60 ? 2 : m <= 180 ? 3 : m <= 1440 ? 4 : 5;
+const AGE = ['0–1 дн', '2–3 дн', '4–7 дн', '8+ дн'];
+const ageB = d => d <= 1 ? 0 : d <= 3 ? 1 : d <= 7 ? 2 : 3;
+const newAcc = () => ({ leads: 0, nonQual: 0, facts: Array(8).fill(0), curSt: Array(16).fill(0), lost: 0, lostPrev: Array(16).fill(0), fc: [], never: 0, fcB: Array(7).fill(0), fcInv: Array(7).fill(0),
+  rec: 0, came: 0, notWarned: 0, nsRefuse: 0, nsWork: 0, enr: 0, after: 0, work: 0, dz: 0, dzEnr: 0, dzRefuse: 0, dzNow: 0, noOu: 0,
+  remY: 0, remYc: 0, remN: 0, remNc: 0, remK: [0, 0, 0], remKc: [0, 0, 0], dzK: Array(7).fill(0), dzKe: Array(7).fill(0),
+  calls: 0, ans: 0, eff: 0, dur: 0, callLeads: new Set(), inMissed: 0, inMissedCb: 0, open: 0, stale: 0, ageB: [0, 0, 0, 0], stageCalls: {} });
+const CUT_KEYS = { course: L => L.course, source: L => L.source, cabinet: L => L.cabinet, campaign: L => L.campaign, manager: (L, s) => s.manager };
+function analyze(month, f, mode) {
+  const T = mode === 'fixed' ? closeT(month) : Infinity;
+  const nq = new Set(f.nq), minDur = Math.max(1, f.minDur || 1), staleD = f.staleDays || 3;
+  const tot = newAcc(), G = { course: {}, source: {}, cabinet: {}, campaign: {}, manager: {} };
+  const X = { lostReasons: STATUSES.map(() => ({})), nqReasons: {}, lossCourse: { noOu: {}, rec: {}, recNot: {}, recCame: {} }, dzLoss: {}, heat: [], pipe: {}, stageCalls: {} };
+  for (let i = 0; i < 7; i++) X.heat.push(Array(24).fill(0).map(() => [0, 0]));
+  const addLC = (g, c, r) => { const o = X.lossCourse[g][c] || (X.lossCourse[g][c] = {}); o[r] = (o[r] || 0) + 1; };
+  for (const L of LEADS) {
+    if (!L.valid || L.pipeline !== 'Главная Воронка') continue;
+    if ((f.course && L.course !== f.course) || (f.source && L.source !== f.source) || (f.branch && L.branch !== f.branch) || (f.format && L.format !== f.format)
+      || (f.cabinet && L.cabinet !== f.cabinet) || (f.campaign && L.campaign !== f.campaign) || (f.manager && L.manager !== f.manager)) continue;
+    const s = snap(L, T);
+    if (!s) continue;
+    const inLead = ym(L.created) === month, inRec = s.ouAt && ym(s.ouAt) === month;
+    const cs = T === Infinity ? L.calls : L.calls.filter(c => c.at <= T);
+    const callsIn = cs.filter(c => ym(c.at) === month);
+    const isOpen = s.status !== WON && s.status !== LOST;
+    // текущая работа с открытыми лидами — только в живом режиме и независимо от месяца
+    const pipeOn = mode !== 'fixed' && isOpen;
+    if (!inLead && !inRec && !callsIn.length && !pipeOn) continue;
+    const targets = [tot];
+    for (const k in G) { const key = CUT_KEYS[k](L, s); targets.push(G[k][key] || (G[k][key] = newAcc())); }
+    if (inLead) {
+      const isNq = s.status === LOST && nq.has(s.loss);
+      const firstOut = cs.find(c => c.dir === 'out');
+      const fcm = firstOut ? (firstOut.at - L.created) / MIN : null, b = fcBucket(fcm);
+      const fact = [1, isNq ? 0 : 1, firstOut ? 1 : 0, cs.some(c => c.dur > 0) ? 1 : 0, s.ouAt ? 1 : 0, s.visited ? 1 : 0, s.dozh ? 1 : 0, s.status === WON ? 1 : 0];
+      const lostFrom = s.status === LOST ? (s.prev ?? 0) : null;
+      for (const a of targets) {
+        a.leads++; if (isNq) a.nonQual++;
+        fact.forEach((v, i) => a.facts[i] += v); a.curSt[s.status]++;
+        if (lostFrom != null) { a.lost++; a.lostPrev[lostFrom]++; }
+        if (fcm == null) a.never++; else a.fc.push(fcm);
+        a.fcB[b]++; if (s.ouAt) a.fcInv[b]++;
+        if (s.status === WON && !s.visited) a.noOu++;
+      }
+      if (s.status === LOST && s.loss) {
+        X.lostReasons[lostFrom][s.loss] = (X.lostReasons[lostFrom][s.loss] || 0) + 1;
+        if (isNq) X.nqReasons[s.loss] = (X.nqReasons[s.loss] || 0) + 1;
+        if (!s.ouAt) addLC('noOu', L.course, s.loss);
+      }
+    }
+    if (inRec) {
+      const remN = cs.filter(c => c.st === 8 && c.at < s.ouAt && c.dur >= minDur).length, rk = Math.min(2, remN);
+      const dzN = cs.filter(c => c.st === 11 && c.dur >= minDur).length, dk = Math.min(6, dzN);
+      const notWarned = !s.visited && (s.status === 9 || s.prev === 9);
+      for (const a of targets) {
+        a.rec++;
+        if (remN) { a.remY++; if (s.visited) a.remYc++; } else { a.remN++; if (s.visited) a.remNc++; }
+        a.remK[rk]++; if (s.visited) a.remKc[rk]++;
+        if (s.visited) {
+          a.came++;
+          if (s.status === WON) a.enr++; else if (s.status === LOST) a.after++; else { a.work++; if (s.status === 11) a.dzNow++; }
+          if (s.dozh) { a.dz++; a.dzK[dk]++; if (s.status === WON) { a.dzEnr++; a.dzKe[dk]++; } else if (s.status === LOST) a.dzRefuse++; }
+        } else if (notWarned) a.notWarned++;
+        else if (s.status === LOST) a.nsRefuse++; else a.nsWork++;
+      }
+      if (s.status === LOST && s.loss) {
+        addLC('rec', L.course, s.loss); addLC(s.visited ? 'recCame' : 'recNot', L.course, s.loss);
+        if (s.visited && s.dozh) X.dzLoss[s.loss] = (X.dzLoss[s.loss] || 0) + 1;
+      }
+    }
+    for (const c of callsIn) {
+      const answered = c.dur > 0, eff = c.dur >= minDur;
+      let missedCb = false;
+      if (c.dir === 'in' && !answered) missedCb = cs.some(o => o.dir === 'out' && o.at > c.at && o.at <= c.at + 60 * MIN);
+      for (const a of targets) {
+        a.calls++; if (answered) { a.ans++; a.dur += c.dur; } if (eff) a.eff++; a.callLeads.add(L.id);
+        if (c.dir === 'in' && !answered) { a.inMissed++; if (missedCb) a.inMissedCb++; }
+      }
+      const sc = X.stageCalls[c.st] || (X.stageCalls[c.st] = { calls: 0, ans: 0, eff: 0, dur: 0, leads: new Set(), inb: 0 });
+      sc.calls++; if (answered) { sc.ans++; sc.dur += c.dur; } if (eff) sc.eff++; sc.leads.add(L.id); if (c.dir === 'in') sc.inb++;
+      const d = new Date(c.at), wd = (d.getUTCDay() + 6) % 7; X.heat[wd][d.getUTCHours()][0]++; if (answered) X.heat[wd][d.getUTCHours()][1]++;
+    }
+    if (pipeOn) {
+      // лид ждёт будущий ОУ — это не «завис»
+      const waiting = s.status === 8 && s.ouAt && s.ouAt > TODAY;
+      const age = waiting ? 0 : Math.floor((TODAY - s.updated) / DAY), ab = ageB(age);
+      const p = X.pipe[s.status] || (X.pipe[s.status] = [0, 0, 0, 0]); p[ab]++;
+      for (const a of targets) { a.open++; a.ageB[ab]++; if (age > staleD) a.stale++; }
+    }
+  }
+  tot.groups = G; tot.X = X; tot.month = month; tot.mode = mode;
+  return tot;
 }
 const ratio = (a, b) => b ? a / b : null;
-function toRow(name, r) {
-  return { name, leads: r.leads, qual: r.leads - r.nonQual, qualPct: ratio(r.leads - r.nonQual, r.leads), rec: r.rec, came: r.came, enr: r.enr,
-    att: ratio(r.came, r.rec), conv: ratio(r.enr, r.came), thr: ratio(r.enr, r.rec), after: r.after, work: r.work, lessons: r.lessons.size,
-    dz: r.dz, dzEnr: r.dzEnr, dzRefuse: r.dzRefuse, dzNow: r.dzNow, enrNoDz: r.enr - r.dzEnr, dzShare: ratio(r.dz, r.came), dzConv: ratio(r.dzEnr, r.dz),
-    nsRefuse: r.nsRefuse, nsWork: r.nsWork, noOu: r.noOu, lossNoOu: r.lossNoOu, lossRec: r.lossRec };
+const median = arr => { if (!arr.length) return null; const s = arr.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function row(name, a) {
+  return { name, leads: a.leads, qual: a.leads - a.nonQual, qualRate: ratio(a.leads - a.nonQual, a.leads), fcMed: median(a.fc), fc15: ratio(a.fcB[0] + a.fcB[1], a.leads), never: ratio(a.never, a.leads),
+    invited: a.facts[4], invRate: ratio(a.facts[4], a.leads), rec: a.rec, came: a.came, att: ratio(a.came, a.rec), notWarned: a.notWarned, nwRate: ratio(a.notWarned, a.rec),
+    enr: a.enr, conv: ratio(a.enr, a.came), thr: ratio(a.enr, a.rec), dz: a.dz, dzConv: ratio(a.dzEnr, a.dz), dzNow: a.dzNow, after: a.after, work: a.work,
+    calls: a.calls, callsPerLead: ratio(a.calls, a.callLeads.size), ansRate: ratio(a.ans, a.calls), avgDur: ratio(a.dur, a.ans), remRate: ratio(a.remY, a.rec),
+    attRem: ratio(a.remYc, a.remY), attNoRem: ratio(a.remNc, a.remN), open: a.open, stale: a.stale, staleRate: ratio(a.stale, a.open), inMissed: a.inMissed, cbRate: ratio(a.inMissedCb, a.inMissed),
+    noOu: a.noOu, ageB: a.ageB, lostEarly: a.lostPrev.slice(0, 8).reduce((s, x) => s + x, 0) };
 }
 
-// ======================= КОМПОНЕНТЫ =======================
-const EChart = {
-  props: { option: Object, height: { type: String, default: '300px' } },
-  emits: ['chart-click'],
-  template: '<div ref="el" :style="{ width: \'100%\', height: height }"></div>',
-  mounted() {
-    this.chart = echarts.init(this.$refs.el);
-    this.chart.setOption(this.option, true);
-    this.chart.on('click', p => this.$emit('chart-click', p));
-    this.onResize = () => this.chart && this.chart.resize();
-    window.addEventListener('resize', this.onResize);
-    this.ro = new ResizeObserver(this.onResize); this.ro.observe(this.$refs.el);
-  },
-  watch: { option: { deep: true, handler(v) { this.chart && this.chart.setOption(v, true); } } },
-  beforeUnmount() { window.removeEventListener('resize', this.onResize); this.ro && this.ro.disconnect(); this.chart && this.chart.dispose(); }
+/* =====================================================================
+   СОСТОЯНИЕ ИНТЕРФЕЙСА
+   ===================================================================== */
+const PAGES = [
+  ['overview', 'Обзор', '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>'],
+  ['funnel', 'Воронка и ОУ', '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'],
+  ['calls', 'Звонки', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>'],
+  ['managers', 'Менеджеры', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M21.5 20a6 6 0 00-4-5.6"/>'],
+  ['sources', 'Реклама', '<path d="M3 11v3a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>'],
+  ['courses', 'Курсы', '<path d="M2 8l10-5 10 5-10 5zM6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>']
+];
+const ST = {
+  page: 'overview', month: '2026-11', f: { course: null, source: null, manager: null, branch: null, format: null, cabinet: null, campaign: null },
+  nq: NQ_DEFAULT.slice(), minDur: 10, staleDays: 3, srcCut: 'source', srcMetric: 'thr', courseMetric: 'att', lossGroup: 'noOu', sort: {}, q: {}
 };
-const fmtPct = (v) => v == null ? '—' : Math.round(v * 100) + '%';
-const DataTable = {
-  template: '#tbl-tpl',
-  props: { rows: Array, cols: Array, searchLabel: String, active: String, defaultSort: { type: String, default: 'rec' } },
-  emits: ['select'],
-  data() { return { q: '', sortKey: this.defaultSort, sortDir: -1, page: 1, perPage: 10, open: {} }; },
-  computed: {
-    filtered() { const q = (this.q || '').toLowerCase(); return this.rows.filter(r => !q || r.name.toLowerCase().includes(q)); },
-    sorted() {
-      const k = this.sortKey, d = this.sortDir;
-      return this.filtered.slice().sort((a, b) => {
-        const x = a[k], y = b[k];
-        if (typeof x === 'string' || typeof y === 'string') return d * String(x).localeCompare(String(y), 'ru');
-        return d * ((x == null ? -1 : x) - (y == null ? -1 : y));
-      });
-    },
-    pages() { return Math.max(1, Math.ceil(this.sorted.length / this.perPage)); },
-    paged() { const s = (this.page - 1) * this.perPage; return this.sorted.slice(s, s + this.perPage); }
-  },
-  watch: { q() { this.page = 1; } },
-  methods: {
-    fmtPct,
-    sortBy(k) { if (this.sortKey === k) this.sortDir = -this.sortDir; else { this.sortKey = k; this.sortDir = -1; } },
-    onRow(r) { if (r.children) this.open = Object.assign({}, this.open, { [r.name]: !this.open[r.name] }); else this.$emit('select', r.name); }
-  }
+try { const s = JSON.parse(localStorage.getItem('proweb_ios_dash')); if (s) { if (Array.isArray(s.nq)) ST.nq = s.nq; if (s.minDur != null) ST.minDur = s.minDur; if (s.staleDays) ST.staleDays = s.staleDays; } } catch (e) {}
+const save = () => { try { localStorage.setItem('proweb_ios_dash', JSON.stringify({ nq: ST.nq, minDur: ST.minDur, staleDays: ST.staleDays })); } catch (e) {} };
+const isClosed = m => CLOSED.includes(m);
+const fq = () => Object.assign({}, ST.f, { nq: ST.nq, minDur: ST.minDur, staleDays: ST.staleDays });
+let RES = null, ACT = null, TREND = null;
+function recompute() {
+  const mode = isClosed(ST.month) ? 'fixed' : 'live';
+  RES = analyze(ST.month, fq(), mode);
+  ACT = mode === 'fixed' ? analyze(ST.month, fq(), 'live') : RES;
+  TREND = MONTHS.map(m => ({ m, r: row(m, analyze(m, fq(), isClosed(m) ? 'fixed' : 'live')) }));
+}
+
+/* =====================================================================
+   ФОРМАТИРОВАНИЕ
+   ===================================================================== */
+const P = v => v == null ? '—' : Math.round(v * 100) + '%';
+const N = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('ru-RU');
+const I = v => v == null ? '—' : Math.round(v).toLocaleString('ru-RU');
+const MINS = v => v == null ? '—' : v < 60 ? Math.round(v) + ' мин' : v < 1440 ? (Math.round(v / 6) / 10) + ' ч' : (Math.round(v / 144) / 10) + ' дн';
+const SEC = v => v == null ? '—' : Math.floor(v / 60) + ':' + pad(Math.round(v % 60));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const CSSV = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* =====================================================================
+   ГРАФИКИ (стандартный стиль ECharts)
+   ===================================================================== */
+let CHARTS = [];
+const DEFS = [];
+const chartCard = (id, title, why, h, cls, extra) => {
+  return `<section class="card glass ${cls || ''}"><h3>${title}</h3><p class="why">${why}</p>${extra || ''}<div class="ch" id="${id}" style="height:${h || 300}px"></div></section>`;
 };
+const def = (id, opt, onClick) => DEFS.push({ id, opt, onClick });
+const hbar = (names, values, o) => Object.assign({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { left: 10, right: 50, top: 10, bottom: 10, containLabel: true },
+  xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: names, axisLabel: { width: 160, overflow: 'truncate' } },
+  series: [{ type: 'bar', data: values, label: { show: true, position: 'right' } }]
+}, o || {});
 
-// ======================= ПРИЛОЖЕНИЕ =======================
-const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
-const PCT_METRICS = ['att', 'conv', 'thr', 'qualPct', 'dzShare', 'dzConv'];
-function loadNonQual() { try { const v = JSON.parse(localStorage.getItem('proweb_nonqual')); if (Array.isArray(v)) return v; } catch (e) {} return D.nonQualDefault.slice(); }
+function sparkOpt(vals, color) {
+  return { grid: { left: 2, right: 2, top: 4, bottom: 2 }, xAxis: { type: 'category', show: false, data: vals.map((_, i) => i) }, yAxis: { type: 'value', show: false, scale: true },
+    tooltip: { show: false }, series: [{ type: 'line', data: vals, smooth: true, symbol: 'none', lineStyle: { width: 2, color }, areaStyle: { opacity: .12, color } }] };
+}
 
-const app = Vue.createApp({
-  template: '#app-tpl',
-  components: { EChart, DataTable },
-  data() {
-    return {
-      D, page: 'live', cut: 'course', campLevel: 'cabinet', metric: 'rec', rankMode: 'top', more: false, snack: false, lossGroup: 'noOu', lossRecPart: 'rec', lossView: 'count',
-      liveMonth: '2026-11', closedMonth: '2026-10', nonQual: loadNonQual(),
-      f: { course: null, source: null, campaign: null, manager: null, cabinet: null, branch: null, format: null }
-    };
-  },
-  computed: {
-    wide() { return this.$vuetify.display.mdAndUp; },
-    openMonthItems() { return D.open.map(m => ({ title: monthTitle(m), value: m })); },
-    closedMonthItems() { return D.closed.slice().reverse().map(m => ({ title: monthTitle(m), value: m })); },
-    month() { return this.page === 'live' ? this.liveMonth : this.closedMonth; },
-    mode() { return this.page === 'live' ? 'actual' : 'fixed'; },
-    fq() { return Object.assign({}, this.f, { nq: this.nonQual }); },
-    cur() { return analyze(this.month, this.fq, this.mode); },
-    actual() { return this.page === 'live' ? this.cur : analyze(this.month, this.fq, 'actual'); },
-    activeFilters() { const o = {}; for (const k in this.f) if (this.f[k]) o[k] = this.f[k]; return o; },
-    kpis() {
-      const c = this.cur, a = this.actual;
-      return [
-        { label: 'Пришло лидов', icon: 'mdi-account-multiple-plus-outline', cls: 'kpi-tonal2', value: c.leads, note: 'квал ' + (c.leads - c.nonQual) + ' · ' + pct(c.leads - c.nonQual, c.leads), actual: a.leads, delta: a.leads - c.leads },
-        { label: 'Записано на ОУ', icon: 'mdi-calendar-check-outline', cls: 'kpi-tonal', value: c.rec, note: 'по дате открытого урока', actual: a.rec, delta: a.rec - c.rec },
-        { label: 'Пришло на ОУ', icon: 'mdi-account-check-outline', cls: 'kpi-tonal', value: c.came, note: 'доходимость ' + pct(c.came, c.rec), actual: a.came, delta: a.came - c.came },
-        { label: 'Записались на курс', icon: 'mdi-school-outline', cls: 'kpi-hero', value: c.enr, note: 'ОУ → продажа ' + pct(c.enr, c.came) + ' · сквозная ' + pct(c.enr, c.rec), actual: a.enr + ' · ' + pct(a.enr, a.came), delta: a.enr - c.enr }
-      ];
-    },
-    extras() {
-      const c = this.cur;
-      return [{ label: 'Не пришли · отказ', value: c.nsRefuse }, { label: 'Не пришли · в работе', value: c.nsWork },
-        { label: 'Отказ после ОУ', value: c.after }, { label: 'В работе после ОУ', value: c.work }, { label: 'Купили без ОУ', value: c.noOu }];
-    },
-    // ---------- разрезы ----------
-    metricItems() {
-      const all = [{ value: 'leads', title: 'Лидов' }, { value: 'qual', title: 'Квал' }, { value: 'qualPct', title: 'Квал %' }, { value: 'rec', title: 'Записано' }, { value: 'came', title: 'Пришло' },
-        { value: 'enr', title: 'Набор' }, { value: 'att', title: 'Доходимость' }, { value: 'conv', title: 'ОУ → продажа' }, { value: 'thr', title: 'Сквозная' },
-        { value: 'dz', title: 'Дошли до дожима' }, { value: 'dzConv', title: 'Конверсия дожима' }];
-      return all;
-    },
-    metricTitle() { const m = this.metricItems.find(x => x.value === this.metric); return m ? m.title : ''; },
-    isPctMetric() { return PCT_METRICS.includes(this.metric); },
-    cutKey() { return this.cut === 'campaign' ? this.campLevel : this.cut; },
-    cutRows() {
-      const g = this.cur.groups[this.cutKey];
-      return Object.keys(g).map(n => {
-        const row = toRow(n, g[n]);
-        if (this.cutKey === 'campaign') row.cabinet = D.campaignCabinet[n];
-        return row;
-      }).filter(r => r.rec || r.leads);
-    },
-    tableRows() {
-      if (this.cutKey !== 'cabinet') return this.cutRows;
-      const camps = this.cur.groups.campaign;
-      return this.cutRows.map(r => Object.assign({}, r, {
-        children: Object.keys(camps).filter(n => D.campaignCabinet[n] === r.name).map(n => toRow(n, camps[n])).sort((a, b) => b.rec - a.rec)
-      }));
-    },
-    tableCols() {
-      if (this.cutKey === 'course') return [{ key: 'name', label: 'Курс' }, { key: 'lessons', label: 'ОУ' }, { key: 'leads', label: 'Пришло лидов' }, { key: 'qual', label: 'Квал' },
-        { key: 'qualPct', label: 'Квал %', type: 'bar' }, { key: 'rec', label: 'Записано' }, { key: 'came', label: 'Пришло на ОУ' }, { key: 'att', label: 'Доходимость', type: 'bar' },
-        { key: 'enr', label: 'Набор', bold: true }, { key: 'conv', label: 'ОУ → продажа', type: 'bar' }, { key: 'thr', label: 'Сквозная', type: 'pct' },
-        { key: 'dz', label: 'Дошли до дожима' }, { key: 'dzConv', label: 'Конв. дожима', type: 'pct' }];
-      if (this.cutKey === 'manager') return [{ key: 'name', label: 'Ответственный' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' },
-        { key: 'rec', label: 'Записано' }, { key: 'came', label: 'Пришло' }, { key: 'att', label: 'Доходимость', type: 'bar' }, { key: 'enr', label: 'Набор', bold: true },
-        { key: 'conv', label: 'ОУ → продажа', type: 'bar' }, { key: 'thr', label: 'Сквозная', type: 'pct' }, { key: 'nsRefuse', label: 'Не пришли · отказ' },
-        { key: 'after', label: 'Отказ после ОУ' }, { key: 'work', label: 'В работе' }, { key: 'dzNow', label: 'Сейчас в дожиме' }, { key: 'dz', label: 'Дошли до дожима' },
-        { key: 'dzEnr', label: 'Набор после дожима' }, { key: 'dzConv', label: 'Конв. дожима', type: 'bar' }, { key: 'noOu', label: 'Купили без ОУ' }];
-      const base = {
-        source: [{ key: 'name', label: 'Источник' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' }],
-        cabinet: [{ key: 'name', label: 'Кабинет / кампания' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' }],
-        campaign: [{ key: 'name', label: 'Кампания' }, { key: 'cabinet', label: 'Кабинет' }, { key: 'leads', label: 'Лидов' }, { key: 'qualPct', label: 'Квал %', type: 'pct' }],
-        manager: [{ key: 'name', label: 'Ответственный' }] }[this.cutKey];
-      const funnel = [{ key: 'rec', label: 'Записано' }, { key: 'came', label: 'Пришло' }, { key: 'att', label: 'Доходимость', type: 'bar' },
-        { key: 'enr', label: 'Набор', bold: true }, { key: 'conv', label: 'ОУ → продажа', type: 'bar' }, { key: 'thr', label: 'Сквозная', type: 'pct' }];
-      const tail = this.cutKey === 'manager' ? [{ key: 'after', label: 'Отказ после ОУ' }, { key: 'work', label: 'В работе' }] : [];
-      return base.concat(funnel, tail);
-    },
-    searchLabel() { return { course: 'курс', source: 'источник', cabinet: 'кабинет', campaign: 'кампания', manager: 'менеджер' }[this.cutKey]; },
-    activeGroup() { return this.f[this.cutKey] || null; },
-    dzStats() {
-      const c = this.cur;
-      return [
-        { label: 'Дошли до дожима', value: c.dz, note: 'доля ' + pct(c.dz, c.came) + ' от пришедших' },
-        { label: 'Сейчас в дожиме', value: c.dzNow },
-        { label: 'Набор после дожима', value: c.dzEnr, note: 'конверсия дожима ' + pct(c.dzEnr, c.dz) },
-        { label: 'Набор без дожима', value: c.enr - c.dzEnr, note: 'купили сразу после ОУ' },
-        { label: 'Отказ после дожима', value: c.dzRefuse },
-        { label: 'Продаж с дожимом', value: pct(c.dzEnr, c.enr), note: 'от всего набора' }
-      ];
-    },
-    dzSalesOpt() {
-      const c = this.cur;
-      return {
-        tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' }, legend: { bottom: 0 },
-        series: [{ type: 'pie', radius: ['40%', '65%'], center: ['50%', '45%'], label: { formatter: '{d}%' },
-          data: [{ name: 'Набор после дожима', value: c.dzEnr }, { name: 'Набор без дожима', value: c.enr - c.dzEnr }] }]
-      };
-    },
-    dzLossOpt() {
-      const e = Object.entries(this.cur.dzLoss).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      return {
-        grid: { left: 10, right: 40, top: 10, bottom: 10, containLabel: true },
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        xAxis: { type: 'value' },
-        yAxis: { type: 'category', inverse: true, data: e.map(x => x[0]), axisLabel: { width: 150, overflow: 'truncate' } },
-        series: [{ name: 'Отказы после дожима', type: 'bar', data: e.map(x => x[1]), label: { show: true, position: 'right' } }]
-      };
-    },
-    managerStackOpt() {
-      const rows = this.cutRows.slice().sort((a, b) => b.rec - a.rec).filter(r => r.rec > 0);
-      const many = rows.length > 12;
-      const parts = [['Набор без дожима', r => r.enrNoDz], ['Набор после дожима', r => r.dzEnr], ['Сейчас в дожиме', r => r.dzNow],
-        ['В работе', r => r.work - r.dzNow], ['Отказ после ОУ', r => r.after], ['Не пришли · отказ', r => r.nsRefuse], ['Не пришли · в работе', r => r.nsWork]];
-      return {
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 },
-        grid: { left: 10, right: many ? 50 : 20, top: 40, bottom: 10, containLabel: true },
-        xAxis: { type: 'value' },
-        yAxis: { type: 'category', inverse: true, data: rows.map(r => r.name) },
-        dataZoom: many ? [{ type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 11 }, { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [],
-        series: parts.map(([name, fn]) => ({ name, type: 'bar', stack: 'all', data: rows.map(fn) }))
-      };
-    },
-    lossKey() { return this.lossGroup === 'noOu' ? 'noOu' : this.lossRecPart; },
-    lossGroupHint() {
-      return { noOu: 'Лиды, созданные в периоде, без даты ОУ, в статусе «не реализовано»',
-        rec: 'Лиды с датой ОУ в периоде, в статусе «не реализовано»: и не пришедшие, и отказавшиеся после урока',
-        recNot: 'Лиды с датой ОУ в периоде, которые не пришли и в статусе «не реализовано»',
-        recCame: 'Лиды, которые пришли на ОУ в периоде и потом ушли в «не реализовано»' }[this.lossKey];
-    },
-    lossHeat() {
-      const LC = this.cur.lossByCourse[this.lossKey];
-      const courses = Object.keys(LC), rTot = {}, cTot = {};
-      courses.forEach(c => { cTot[c] = 0; Object.entries(LC[c]).forEach(([r, n]) => { rTot[r] = (rTot[r] || 0) + n; cTot[c] += n; }); });
-      courses.sort((a, b) => cTot[b] - cTot[a]);
-      const reasons = Object.keys(rTot).sort((a, b) => rTot[b] - rTot[a]);
-      return { LC, courses, reasons, rTot, cTot };
-    },
-    lossTotal() { return Object.values(this.lossHeat.cTot).reduce((s, n) => s + n, 0); },
-    lossHeatHeight() { return Math.max(260, this.lossHeat.courses.length * 30 + 150) + 'px'; },
-    lossHeatOpt() {
-      const H = this.lossHeat, share = this.lossView === 'share';
-      const data = [];
-      H.courses.forEach((c, yi) => H.reasons.forEach((r, xi) => {
-        const n = H.LC[c][r] || 0;
-        if (n) data.push([xi, yi, share ? Math.round(n / H.cTot[c] * 100) : n, n]);
-      }));
-      const max = data.reduce((m, d) => Math.max(m, d[2]), 1);
-      return {
-        tooltip: { formatter: p => H.courses[p.data[1]] + '<br>' + H.reasons[p.data[0]] + ': <b>' + p.data[3] + '</b> (' + Math.round(p.data[3] / H.cTot[H.courses[p.data[1]]] * 100) + '% внутри курса)' },
-        grid: { left: 10, right: 20, top: 10, bottom: 70, containLabel: true },
-        xAxis: { type: 'category', data: H.reasons, axisLabel: { rotate: 35, interval: 0, width: 140, overflow: 'truncate' }, splitArea: { show: true } },
-        yAxis: { type: 'category', inverse: true, data: H.courses, splitArea: { show: true } },
-        visualMap: { min: 0, max, calculable: true, orient: 'horizontal', left: 'center', bottom: 0, formatter: v => Math.round(v) + (share ? '%' : '') },
-        series: [{ type: 'heatmap', data, label: { show: true, formatter: p => p.data[2] + (share ? '%' : '') } }]
-      };
-    },
-    lossCols() {
-      const top = this.lossHeat.reasons.slice(0, 7);
-      return [{ key: 'name', label: 'Курс' }, { key: 'total', label: 'Всего отказов', bold: true }]
-        .concat(top.map((r, i) => ({ key: 'r' + i, label: r })), this.lossHeat.reasons.length > 7 ? [{ key: 'other', label: 'Прочие' }] : []);
-    },
-    lossRows() {
-      const H = this.lossHeat, top = H.reasons.slice(0, 7), share = this.lossView === 'share';
-      return H.courses.map(c => {
-        const row = { name: c, total: H.cTot[c] };
-        let used = 0;
-        top.forEach((r, i) => { const n = H.LC[c][r] || 0; used += n; row['r' + i] = share ? Math.round(n / H.cTot[c] * 100) + '%' : n; });
-        if (H.reasons.length > 7) row.other = share ? Math.round((H.cTot[c] - used) / H.cTot[c] * 100) + '%' : H.cTot[c] - used;
-        return row;
-      });
-    },
-    rankOpt() {
-      const m = this.metric, isP = this.isPctMetric;
-      let rows = this.cutRows.filter(r => r[m] != null && (!isP || (m === 'qualPct' ? r.leads >= 10 : m === 'dzConv' ? r.dz >= 3 : r.rec >= 5)));
-      rows.sort((a, b) => b[m] - a[m]);
-      if (this.rankMode !== 'all') rows = rows.slice(0, 10);
-      const val = r => isP ? Math.round(r[m] * 100) : r[m];
-      const many = rows.length > 12;
-      return {
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        grid: { left: 10, right: many ? 50 : 40, top: 10, bottom: 10, containLabel: true },
-        xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } },
-        yAxis: { type: 'category', inverse: true, data: rows.map(r => r.name), axisLabel: { width: 170, overflow: 'truncate' } },
-        dataZoom: many ? [{ type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 11 }, { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [],
-        series: [{ name: this.metricTitle, type: 'bar', data: rows.map(r => r.name === this.activeGroup ? { value: val(r), itemStyle: { color: '#ee6666' } } : val(r)),
-          label: { show: true, position: 'right', formatter: p => p.value + (isP ? '%' : '') } }]
-      };
-    },
-    bubbleOpt() {
-      const rows = this.cutRows.filter(r => r.rec >= 3);
-      const avg = this.cur.came ? Math.round(this.cur.enr / this.cur.came * 100) : 0;
-      const top = new Set(rows.slice().sort((a, b) => b.rec - a.rec).slice(0, 5).map(r => r.name));
-      return {
-        grid: { left: 50, right: 30, top: 30, bottom: 50 },
-        tooltip: { formatter: p => p.data[3] + '<br>Записано: ' + p.data[0] + '<br>ОУ → продажа: ' + p.data[1] + '%<br>Набор: ' + p.data[2] },
-        xAxis: { type: 'value', name: 'Записано на ОУ', nameLocation: 'middle', nameGap: 30 },
-        yAxis: { type: 'value', name: 'ОУ → продажа, %', max: 100, axisLabel: { formatter: '{value}%' } },
-        series: [{
-          type: 'scatter', data: rows.map(r => [r.rec, r.came ? Math.round(r.enr / r.came * 100) : 0, r.enr, r.name]),
-          symbolSize: d => Math.max(8, Math.sqrt(d[2]) * 8),
-          itemStyle: { opacity: 0.8, color: p => p.data[3] === this.activeGroup ? '#ee6666' : '#5470c6' },
-          label: { show: true, position: 'top', formatter: p => top.has(p.data[3]) ? (p.data[3].length > 18 ? p.data[3].slice(0, 17) + '…' : p.data[3]) : '' },
-          markLine: { symbol: 'none', label: { formatter: 'среднее ' + avg + '%' }, data: [{ yAxis: avg }] }
-        }]
-      };
-    },
-    // ---------- прочие графики ----------
-    qualOpt() {
-      const c = this.cur, q = c.leads - c.nonQual;
-      return {
-        tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-        legend: { bottom: 0 },
-        series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'],
-          label: { show: true, formatter: '{b}\n{d}%' },
-          data: [{ name: 'Квал', value: q }, { name: 'Неквал', value: c.nonQual }] }]
-      };
-    },
-    nqOpt() {
-      const e = Object.entries(this.cur.nqReasons).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      return {
-        grid: { left: 10, right: 40, top: 10, bottom: 10, containLabel: true },
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        xAxis: { type: 'value' },
-        yAxis: { type: 'category', inverse: true, data: e.map(x => x[0]), axisLabel: { width: 150, overflow: 'truncate' } },
-        series: [{ name: 'Неквал', type: 'bar', data: e.map(x => x[1]), label: { show: true, position: 'right' } }]
-      };
-    },
-    funnelOpt() {
-      const c = this.cur;
-      return {
-        tooltip: { trigger: 'item', formatter: '{b}: {c}' },
-        legend: { bottom: 0 },
-        series: [{ type: 'funnel', sort: 'none', left: '10%', width: '80%', top: 10, bottom: 40,
-          label: { show: true, position: 'inside', formatter: '{b}: {c}' },
-          data: [{ name: 'Записано на ОУ', value: c.rec }, { name: 'Пришло на ОУ', value: c.came }, { name: 'Записались на курс', value: c.enr }] }]
-      };
-    },
-    lossOpt() {
-      const e = Object.entries(this.cur.loss).sort((a, b) => b[1] - a[1]).slice(0, 10);
-      return {
-        grid: { left: 10, right: 40, top: 10, bottom: 10, containLabel: true },
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-        xAxis: { type: 'value' },
-        yAxis: { type: 'category', inverse: true, data: e.map(x => x[0]), axisLabel: { width: 170, overflow: 'truncate' } },
-        series: [{ name: 'Отказы', type: 'bar', data: e.map(x => x[1]), label: { show: true, position: 'right' } }]
-      };
-    },
-    trendOpt() {
-      const rows = D.closed.map(m => analyze(m, this.fq, 'fixed'));
-      return {
-        legend: { bottom: 0 }, tooltip: { trigger: 'axis' },
-        grid: { left: 45, right: 50, top: 20, bottom: 50 },
-        xAxis: { type: 'category', data: D.closed.map(m => MONTHS_RU[+m.slice(5) - 1].slice(0, 3)) },
-        yAxis: [{ type: 'value' }, { type: 'value', max: 60, axisLabel: { formatter: '{value}%' } }],
-        series: [
-          { name: 'Записано', type: 'bar', data: rows.map(r => r.rec) },
-          { name: 'Пришло', type: 'bar', data: rows.map(r => r.came) },
-          { name: 'Набор', type: 'bar', data: rows.map(r => r.enr) },
-          { name: 'ОУ → продажа, %', type: 'line', yAxisIndex: 1, data: rows.map(r => r.came ? Math.round(r.enr / r.came * 100) : 0) }
-        ]
-      };
-    }
-  },
-  watch: {
-    nonQual(v) { try { localStorage.setItem('proweb_nonqual', JSON.stringify(v)); } catch (e) {} },
-    metricItems(items) { if (!items.find(m => m.value === this.metric)) this.metric = 'rec'; }
-  },
-  methods: {
-    pct, closeDate,
-    selectCourse(name) { if (!name) return; this.f.course = this.f.course === name ? null : name; },
-    selectGroup(name) { if (!name) return; const k = this.cutKey; this.f[k] = this.f[k] === name ? null : name; },
-    resetFilters() { for (const k in this.f) this.f[k] = null; }
+/* =====================================================================
+   СИГНАЛЫ ПРОБЛЕМ (правила)
+   ===================================================================== */
+function signals() {
+  const r = row('Итого', RES), out = [];
+  const mgr = Object.entries(RES.groups.manager).map(([n, a]) => row(n, a));
+  const crs = Object.entries(RES.groups.course).map(([n, a]) => row(n, a));
+  const cmp = Object.entries(RES.groups.campaign).map(([n, a]) => row(n, a));
+  const add = (lvl, title, text, page, filter) => out.push({ lvl, title, text, page, filter });
+  // 1. скорость первого звонка
+  mgr.filter(m => m.leads >= 15 && m.fcMed != null && r.fcMed != null && m.fcMed > r.fcMed * 2).sort((a, b) => b.fcMed - a.fcMed).slice(0, 2)
+    .forEach(m => add('red', `${m.name}: первый звонок через ${MINS(m.fcMed)}`, `Медиана по отделу ${MINS(r.fcMed)}. Чем дольше ждёт лид, тем реже доходит до записи на ОУ.`, 'managers', { manager: m.name }));
+  mgr.filter(m => m.leads >= 15 && m.never > .06).slice(0, 2).forEach(m => add('red', `${m.name}: ${P(m.never)} лидов без звонка`, 'Лиды назначены, но исходящего звонка нет ни одного.', 'managers', { manager: m.name }));
+  // 2. напоминания
+  if (r.attRem != null && r.attNoRem != null && r.attRem - r.attNoRem > .08)
+    add('orange', `Напоминание поднимает доходимость на ${Math.round((r.attRem - r.attNoRem) * 100)} п.п.`, `С напоминанием приходят ${P(r.attRem)}, без — ${P(r.attNoRem)}. Без напоминания осталось ${P(1 - r.remRate)} записанных.`, 'calls');
+  // 3. доходимость менеджеров
+  mgr.filter(m => m.rec >= 10 && m.att != null && r.att != null && m.att < r.att - .12).sort((a, b) => a.att - b.att).slice(0, 2)
+    .forEach(m => add('orange', `${m.name}: доходимость ${P(m.att)}`, `Средняя по отделу ${P(r.att)}. Напоминания: ${P(m.remRate)} записанных.`, 'managers', { manager: m.name }));
+  // 4. зависшие лиды
+  if (RES.mode !== 'fixed' && r.stale > 0) {
+    const worst = mgr.filter(m => m.open >= 5).sort((a, b) => b.stale - a.stale)[0];
+    add('red', `${r.stale} открытых лидов без движения больше ${ST.staleDays} дней`, worst ? `Больше всего у ${worst.name}: ${worst.stale} из ${worst.open}.` : '', 'overview');
   }
+  // 5. пропущенные входящие
+  if (r.inMissed > 0 && r.cbRate != null && r.cbRate < .75) add('red', `${r.inMissed} пропущенных входящих, перезвонили за час только ${P(r.cbRate)}`, 'Лид сам звонил и не дозвонился. Это самые горячие потери.', 'calls');
+  // 6. самый большой провал воронки
+  const lp = RES.lostPrev, li = lp.indexOf(Math.max(...lp));
+  if (RES.lost >= 20 && li >= 0) {
+    const rs = Object.entries(RES.X.lostReasons[li]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(', ');
+    add('orange', `Чаще всего лиды уходят со статуса «${STATUSES[li]}»`, `${lp[li]} из ${RES.lost} отказов (${P(ratio(lp[li], RES.lost))}). Главные причины: ${rs}.`, 'overview');
+  }
+  // 7. «Не предупредил» по курсам
+  crs.filter(c => c.rec >= 12 && c.nwRate != null && r.nwRate != null && c.nwRate > r.nwRate + .08).sort((a, b) => b.nwRate - a.nwRate).slice(0, 2)
+    .forEach(c => add('orange', `${c.name}: «Не предупредил» у ${P(c.nwRate)} записанных`, `Среднее ${P(r.nwRate)}. Проверьте время ОУ и напоминания.`, 'courses', { course: c.name }));
+  // 8. кампании с низким квалом
+  cmp.filter(c => c.leads >= 15 && c.qualRate != null && c.qualRate < .78 && c.name !== 'без UTM').sort((a, b) => a.qualRate - b.qualRate).slice(0, 2)
+    .forEach(c => add('purple', `Кампания «${c.name}»: квал ${P(c.qualRate)}`, `${c.leads} лидов, неквал ${c.leads - c.qual}. Проверьте настройки аудитории.`, 'sources', { campaign: c.name }));
+  // 9. дожим: после какого звонка смысла нет
+  const k = RES.dzK, ke = RES.dzKe;
+  if (k[5] + k[6] >= 8) { const late = ratio(ke[5] + ke[6], k[5] + k[6]), early = ratio(ke[1] + ke[2] + ke[3], k[1] + k[2] + k[3]); if (late != null && early != null && late < early / 2) add('teal', `Дожим после 5+ звонков почти не работает`, `Конверсия при 1–3 звонках ${P(early)}, при 5+ — ${P(late)}. Время менеджера лучше тратить на новых лидов.`, 'calls'); }
+  return out;
+}
+
+/* =====================================================================
+   ОТРИСОВКА
+   ===================================================================== */
+function renderNav() {
+  const ic = p => `<svg viewBox="0 0 24 24">${p[2]}</svg>`;
+  const sigN = signals().filter(s => s.lvl === 'red').length;
+  document.getElementById('side').innerHTML = `<div class="brand"><div class="brand-ic">PW</div><div><b>PROWEB</b><span>staff.proweb.uz · Аналитика</span></div></div>` +
+    PAGES.map(p => `<button class="nav ${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${ic(p)}${p[1]}${p[0] === 'overview' && sigN ? `<span class="badge">${sigN}</span>` : ''}</button>`).join('') +
+    `<div class="side-foot">Демо-данные в формате модели «Лид» и таблицы звонков. ${LEADS.length.toLocaleString('ru-RU')} лидов, ${LEADS.reduce((s, l) => s + l.calls.length, 0).toLocaleString('ru-RU')} звонков.</div>`;
+  document.getElementById('tabbar').innerHTML = PAGES.map(p => `<button class="tab ${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${ic(p)}${p[1].split(' ')[0]}</button>`).join('');
+}
+function header() {
+  const closed = isClosed(ST.month), title = PAGES.find(p => p[0] === ST.page)[1];
+  const months = MONTHS.slice().reverse().map(m => `<option value="${m}" ${m === ST.month ? 'selected' : ''}>${mTitle(m)}${isClosed(m) ? ' · закрыт' : ''}</option>`).join('');
+  const fl = { course: 'Курс', source: 'Источник', manager: 'Менеджер', branch: 'Филиал', format: 'Формат', cabinet: 'Кабинет', campaign: 'Кампания' };
+  const chips = Object.entries(ST.f).filter(([, v]) => v).map(([k, v]) => `<button class="chip" data-clear="${k}">${fl[k]}: ${esc(v)} <i>×</i></button>`).join('');
+  return `<div class="top"><div><div class="eyebrow">Аналитика · Лиды · ${closed ? 'итоги месяца' : 'текущий период'}</div><h1>${title}</h1></div>
+    <div class="tools"><select class="pill glass" id="month">${months}</select>
+    <span class="pill glass" style="cursor:default"><span class="dot" style="background:${closed ? 'var(--blue)' : 'var(--green)'}"></span>${closed ? 'Зафиксировано ' + fmtDate(closeT(ST.month)) : 'Открыт · закрытие ' + fmtDate(closeT(ST.month))}</span>
+    <button class="pill glass" data-sheet="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Фильтры</button>
+    <button class="pill glass" data-sheet="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Настройки</button></div></div>
+    <div class="chips"><span class="chip info">Главная Воронка · прошли валидацию</span><span class="chip info">Неквал: ${ST.nq.length} причин · звонок от ${ST.minDur} с</span>${chips}</div>`;
+}
+function kpiWidget(label, icon, val, note, key, fmt, color, closedVal) {
+  const vals = TREND.map(t => t.r[key] == null ? 0 : t.r[key]);
+  const id = 'sp_' + key;
+  def(id, sparkOpt(vals, color));
+  const i = MONTHS.indexOf(ST.month), cur = TREND[i].r[key], prev = i > 0 ? TREND[i - 1].r[key] : null;
+  let d = '';
+  if (cur != null && prev != null && prev !== 0) { const diff = (cur - prev) / Math.abs(prev), good = key === 'fcMed' ? -diff : diff; d = `<span class="k-d ${good > .01 ? 'up' : good < -.01 ? 'down' : 'flat'}">${diff > 0 ? '▲' : diff < 0 ? '▼' : '•'} ${Math.abs(Math.round(diff * 100))}% к прошлому месяцу</span>`; }
+  const cv = closedVal != null ? `<span class="k-d" style="color:var(--blue)">Актуально сейчас: ${closedVal}</span>` : '';
+  return `<div class="kpi glass"><div class="k-l"><svg viewBox="0 0 24 24">${icon}</svg>${label}</div><div class="k-v">${val}</div><div class="k-n">${note}</div>${cv || d}<div class="spark" id="${id}"></div></div>`;
+}
+function kpis() {
+  const r = row('', RES), a = row('', ACT), closed = RES.mode === 'fixed';
+  const cv = (x, y, f) => closed && x !== y ? f(y) : null;
+  return `<div class="kgrid">
+    ${kpiWidget('Пришло лидов', '<path d="M16 21v-2a4 4 0 00-8 0v2M12 11a4 4 0 100-8 4 4 0 000 8"/>', I(r.leads), 'по дате создания', 'leads', I, '#5470c6')}
+    ${kpiWidget('Квал', '<path d="M5 12l4 4L19 6"/>', P(r.qualRate), `${I(r.qual)} лидов · неквал ${I(r.leads - r.qual)}`, 'qualRate', P, '#91cc75')}
+    ${kpiWidget('Первый звонок', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', MINS(r.fcMed), `медиана · за 15 мин ${P(r.fc15)}`, 'fcMed', MINS, '#fac858')}
+    ${kpiWidget('Записано на ОУ', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>', I(r.rec), 'по дате открытого урока', 'rec', I, '#73c0de')}
+    ${kpiWidget('Доходимость', '<path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>', P(r.att), `${I(r.came)} пришли · не предупредили ${I(r.notWarned)}`, 'att', P, '#3ba272', cv(r.att, a.att, P))}
+    ${kpiWidget('Набор', '<path d="M2 8l10-5 10 5-10 5zM6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>', I(r.enr), `ОУ → продажа ${P(r.conv)} · сквозная ${P(r.thr)}`, 'enr', I, '#ee6666', cv(r.enr, a.enr, I))}
+    ${kpiWidget('Конверсия дожима', '<path d="M3 17l6-6 4 4 8-8M14 7h7v7"/>', P(r.dzConv), `дошли до дожима ${I(r.dz)} · сейчас ${I(r.dzNow)}`, 'dzConv', P, '#fc8452', cv(r.dzConv, a.dzConv, P))}
+    ${kpiWidget('Звонков на лида', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>', N(r.callsPerLead), `${I(r.calls)} звонков · дозвон ${P(r.ansRate)}`, 'callsPerLead', N, '#9a60b4')}
+  </div>`;
+}
+
+/* ---------- страница «Обзор» ---------- */
+function pageOverview() {
+  const sig = signals(), r = row('', RES);
+  const colors = { red: 'var(--red)', orange: 'var(--orange)', purple: 'var(--purple)', teal: 'var(--teal)' };
+  let h = kpis();
+  h += `<div class="grid"><section class="card glass s12" style="padding:0"><div style="padding:18px 18px 8px"><h3>Сигналы проблем</h3><p class="why" style="margin-bottom:0">Найдено автоматически: отклонения от среднего по отделу. Нажмите, чтобы перейти к деталям.</p></div>
+    <div class="signals">${sig.length ? sig.map(s => `<div class="sig" data-go='${esc(JSON.stringify({ page: s.page, filter: s.filter || null }))}'><div class="ic" style="background:${colors[s.lvl]}">!</div><div><div class="t">${esc(s.title)}</div><div class="d">${esc(s.text)}</div></div><div class="go">›</div></div>`).join('') : '<div class="sig"><div class="d">Явных отклонений не найдено.</div></div>'}</div></section>`;
+  h += chartCard('c_funnel', 'Воронка по фактам', '<b>Что искать:</b> шаг, где ширина резко падает. Лиды, созданные в этом месяце, и что с ними известно сейчас. Каждый шаг — поле карточки или звонок, без восстановления истории.<span class="src">Дата создания, Текущий статус, Loss reason, звонки, Дата ОУ, Open lesson visited, Дожимали</span>', 420, 's7');
+  h += chartCard('c_now', 'Где сейчас лиды этого месяца', '<b>Что искать:</b> большие столбцы на ранних статусах в конце месяца — лидов не успевают обработать.<span class="src">Текущий статус</span>', 420, 's5');
+  const lostTot = RES.lostPrev.reduce((s, x) => s + x, 0);
+  h += chartCard('c_lost', 'С какого статуса уходят в «Не реализовано» и почему', `<b>Что искать:</b> высокий столбец на позднем статусе — дорогая потеря, в лида уже вложено время. Всего отказов: ${I(lostTot)}.<span class="src">Предыдущий статус (статус перед «Не реализовано»), Loss reason</span>`, 380, 's7');
+  h += RES.mode === 'fixed' ? `<section class="card glass s5"><h3>Открытые лиды</h3><p class="why">Работа с открытыми лидами показывается только в текущем периоде.</p></section>`
+    : chartCard('c_pipe', 'Все открытые лиды: давность последнего касания', `<b>Что искать:</b> красные части — карточку не трогали и не звонили больше 7 дней. Открытых: ${I(r.open)}, без касания больше ${ST.staleDays} дн: ${I(r.stale)}. Лиды, которые ждут будущий ОУ, не считаются.<span class="src">Текущий статус, Дата обновления в AMOCRM, последний звонок, Дата ОУ</span>`, 380, 's5');
+  h += chartCard('c_trend', 'Динамика по месяцам', '<b>Что искать:</b> месяц, где лидов много, а набор не вырос, — проблема в обработке, а не в рекламе.<span class="src">закрытые месяцы — снимок на дату закрытия, открытые — модель «Лид»</span>', 340, 's12');
+  h += `</div>`;
+  // графики
+  const F0 = RES.facts[0];
+  def('c_funnel', { tooltip: { trigger: 'item', formatter: p => `${p.name}: <b>${p.value}</b><br>${P(ratio(p.value, F0))} от пришедших<br><span style="opacity:.7">${FACTS[p.dataIndex][1]}</span>` },
+    series: [{ type: 'funnel', sort: 'none', left: '5%', width: '66%', top: 10, bottom: 10, minSize: '8%', gap: 3, label: { show: true, position: 'right', formatter: p => `${p.name}  ${p.value}  (${P(ratio(p.value, F0))})` },
+      data: FACTS.map(([n], i) => ({ name: n, value: RES.facts[i] })) }] });
+  const cst = RES.curSt.map((v, i) => [STATUSES[i], v]).filter(x => x[1] > 0);
+  def('c_now', hbar(cst.map(x => x[0]), cst.map(x => x[1])), p => {});
+  const lostFrom = RES.lostPrev.map((v, i) => i).filter(i => RES.lostPrev[i] > 0);
+  const topR = {}; lostFrom.forEach(i => Object.entries(RES.X.lostReasons[i]).forEach(([k, v]) => topR[k] = (topR[k] || 0) + v));
+  const top = Object.entries(topR).sort((a, b) => b[1] - a[1]).slice(0, 7).map(x => x[0]);
+  const series = top.map(rn => ({ name: rn, type: 'bar', stack: 'l', data: lostFrom.map(i => RES.X.lostReasons[i][rn] || 0) }));
+  series.push({ name: 'Прочие', type: 'bar', stack: 'l', data: lostFrom.map(i => Object.entries(RES.X.lostReasons[i]).filter(([k]) => !top.includes(k)).reduce((s, [, v]) => s + v, 0)) });
+  def('c_lost', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { type: 'scroll', top: 0 }, grid: { left: 10, right: 20, top: 40, bottom: 10, containLabel: true },
+    xAxis: { type: 'category', data: lostFrom.map(i => STATUSES[i]), axisLabel: { interval: 0, rotate: 30 } }, yAxis: { type: 'value' }, series });
+  if (RES.mode !== 'fixed') {
+    const sts = Object.keys(RES.X.pipe).map(Number).sort((a, b) => a - b);
+    def('c_pipe', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 20, top: 34, bottom: 10, containLabel: true },
+      color: ['#91cc75', '#fac858', '#fc8452', '#ee6666'], xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: sts.map(s => STATUSES[s]) },
+      series: AGE.map((n, i) => ({ name: n, type: 'bar', stack: 'a', data: sts.map(s => RES.X.pipe[s][i]) })) });
+  }
+  def('c_trend', { tooltip: { trigger: 'axis' }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: 10, containLabel: true },
+    xAxis: { type: 'category', data: TREND.map(t => MRU[+t.m.slice(5) - 1].slice(0, 3)) }, yAxis: [{ type: 'value' }, { type: 'value', axisLabel: { formatter: '{value}%' }, max: 100 }],
+    series: [{ name: 'Лидов', type: 'bar', data: TREND.map(t => t.r.leads) }, { name: 'Записано на ОУ', type: 'bar', data: TREND.map(t => t.r.rec) }, { name: 'Пришло', type: 'bar', data: TREND.map(t => t.r.came) },
+      { name: 'Набор', type: 'bar', data: TREND.map(t => t.r.enr) }, { name: 'Доходимость, %', type: 'line', yAxisIndex: 1, data: TREND.map(t => Math.round((t.r.att || 0) * 100)) },
+      { name: 'ОУ → продажа, %', type: 'line', yAxisIndex: 1, data: TREND.map(t => Math.round((t.r.conv || 0) * 100)) }] });
+  return h;
+}
+
+/* ---------- страница «Воронка и ОУ» ---------- */
+function pageFunnel() {
+  const r = row('', RES);
+  let h = kpis() + `<div class="grid">`;
+  h += chartCard('c_ou', 'Воронка открытого урока', `<b>Что искать:</b> провал между «Записано» и «Пришло» — работа с напоминаниями; между «Пришло» и «Набор» — работа с возражениями.<span class="src">Дата ОУ в периоде, Open lesson visited, Дожимали, Текущий статус</span>`, 340, 's7');
+  h += chartCard('c_ns', 'Почему не пришли', `<b>Что искать:</b> большой «Не предупредил» — лид не воспринимает запись всерьёз. «В работе» — кандидаты на перенос, им нужно звонить сегодня.<span class="src">Open lesson visited = нет; «Не предупредил» — текущий или предыдущий статус; отказ — статус «Не реализовано»</span>`, 340, 's5');
+  h += chartCard('c_attc', 'Доходимость по курсам', '<b>Что искать:</b> курсы ниже линии среднего. Часто дело во времени ОУ или в том, что курс продают «не тем».<span class="src">Дата ОУ, Open lesson visited, Курсы</span>', 420, 's7');
+  h += `<section class="card glass s5"><h3>Дожим</h3><p class="why"><b>Что искать:</b> доля дожима растёт, а конверсия падает — менеджеры держат в дожиме тех, кого уже не вернуть.</p>
+    <div class="stats"><div class="st"><div class="l">Дошли до дожима</div><div class="v">${I(r.dz)}</div><div class="n">${P(ratio(r.dz, r.came))} пришедших</div></div>
+    <div class="st"><div class="l">Сейчас в дожиме</div><div class="v">${I(r.dzNow)}</div></div><div class="st"><div class="l">Набор после дожима</div><div class="v">${I(RES.dzEnr)}</div><div class="n">конверсия ${P(r.dzConv)}</div></div>
+    <div class="st"><div class="l">Набор без дожима</div><div class="v">${I(r.enr - RES.dzEnr)}</div></div><div class="st"><div class="l">Отказ после дожима</div><div class="v">${I(RES.dzRefuse)}</div></div>
+    <div class="st"><div class="l">Купили без ОУ</div><div class="v">${I(r.noOu)}</div></div></div><div class="ch" id="c_dzl" style="height:200px"></div></section>`;
+  const groups = { noOu: 'Не записаны на ОУ', rec: 'Записаны: все', recNot: 'Записаны: не пришли', recCame: 'Пришли, отказ после ОУ' };
+  h += chartCard('c_heat', 'Причины «не реализовано» по курсам', '<b>Что искать:</b> яркая клетка, которой нет у других курсов, — проблема конкретного курса (цена, расписание, ожидания). Нажмите на строку, чтобы отфильтровать курс.<span class="src">Текущий статус = «Не реализовано», Loss reason, Курсы, Дата ОУ, Open lesson visited</span>', 0, 's12',
+    `<div class="row"><div class="seg">${Object.entries(groups).map(([k, v]) => `<button class="${ST.lossGroup === k ? 'on' : ''}" data-set="lossGroup:${k}">${v}</button>`).join('')}</div></div>`);
+  h += `</div>`;
+  def('c_ou', { tooltip: { trigger: 'item', formatter: p => `${p.name}: <b>${p.value}</b> (${P(ratio(p.value, r.rec))})` },
+    series: [{ type: 'funnel', sort: 'none', left: '5%', width: '70%', top: 10, bottom: 10, minSize: '10%', gap: 3, label: { show: true, position: 'right', formatter: p => `${p.name}  ${p.value}` },
+      data: [{ name: 'Записано на ОУ', value: r.rec }, { name: 'Пришло на ОУ', value: r.came }, { name: 'Дожимали', value: r.dz }, { name: 'Набор', value: r.enr }] }] });
+  def('c_ns', { tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' }, legend: { bottom: 0 },
+    series: [{ type: 'pie', radius: ['40%', '66%'], center: ['50%', '44%'], label: { formatter: '{b}\n{c}' },
+      data: [{ name: 'Не предупредил', value: RES.notWarned }, { name: 'Отказ до ОУ', value: RES.nsRefuse }, { name: 'В работе', value: RES.nsWork }] }] });
+  const cr = Object.entries(RES.groups.course).map(([n, a]) => row(n, a)).filter(c => c.rec >= 5).sort((a, b) => b.att - a.att);
+  def('c_attc', hbar(cr.map(c => c.name), cr.map(c => ({ value: Math.round(c.att * 100), itemStyle: c.name === ST.f.course ? { color: '#ee6666' } : undefined })),
+    { xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }, series: [{ type: 'bar', data: cr.map(c => ({ value: Math.round(c.att * 100), itemStyle: c.name === ST.f.course ? { color: '#ee6666' } : undefined })), label: { show: true, position: 'right', formatter: '{c}%' }, markLine: { symbol: 'none', data: [{ xAxis: Math.round((r.att || 0) * 100), name: 'среднее' }], label: { formatter: 'среднее {c}%' } } }] }),
+    p => setFilter('course', p.name));
+  const dl = Object.entries(RES.X.dzLoss).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  def('c_dzl', hbar(dl.map(x => x[0]), dl.map(x => x[1]), { grid: { left: 10, right: 40, top: 0, bottom: 0, containLabel: true } }));
+  // тепловая карта
+  const LC = RES.X.lossCourse[ST.lossGroup], cs = Object.keys(LC), cT = {}, rT = {};
+  cs.forEach(c => { cT[c] = 0; Object.entries(LC[c]).forEach(([k, v]) => { rT[k] = (rT[k] || 0) + v; cT[c] += v; }); });
+  cs.sort((a, b) => cT[b] - cT[a]); const rs = Object.keys(rT).sort((a, b) => rT[b] - rT[a]);
+  const data = []; cs.forEach((c, y) => rs.forEach((k, x) => { const v = LC[c][k]; if (v) data.push([x, y, v]); }));
+  DEFS.push({ id: 'c_heat', height: Math.max(280, cs.length * 30 + 170), onClick: p => p.data && setFilter('course', cs[p.data[1]]),
+    opt: { tooltip: { formatter: p => `${cs[p.data[1]]}<br>${rs[p.data[0]]}: <b>${p.data[2]}</b> (${P(ratio(p.data[2], cT[cs[p.data[1]]]))} внутри курса)` },
+      grid: { left: 10, right: 20, top: 10, bottom: 70, containLabel: true }, xAxis: { type: 'category', data: rs, axisLabel: { rotate: 35, interval: 0, width: 150, overflow: 'truncate' }, splitArea: { show: true } },
+      yAxis: { type: 'category', inverse: true, data: cs, splitArea: { show: true } }, visualMap: { min: 0, max: Math.max(1, ...data.map(d => d[2])), calculable: true, orient: 'horizontal', left: 'center', bottom: 0 },
+      series: [{ type: 'heatmap', data, label: { show: true } }] } });
+  return h;
+}
+
+/* ---------- страница «Звонки» ---------- */
+function pageCalls() {
+  const r = row('', RES), SC = RES.X.stageCalls, sts = Object.keys(SC).map(Number).sort((a, b) => a - b);
+  let h = `<div class="kgrid">
+    <div class="kpi glass"><div class="k-l">Звонков в месяце</div><div class="k-v">${I(r.calls)}</div><div class="k-n">результативных ${I(RES.eff)} (от ${ST.minDur} с)</div></div>
+    <div class="kpi glass"><div class="k-l">Дозвон</div><div class="k-v">${P(r.ansRate)}</div><div class="k-n">разговор длительностью больше 0 с</div></div>
+    <div class="kpi glass"><div class="k-l">Звонков на лида</div><div class="k-v">${N(r.callsPerLead)}</div><div class="k-n">${I(RES.callLeads.size)} лидам звонили</div></div>
+    <div class="kpi glass"><div class="k-l">Средний разговор</div><div class="k-v">${SEC(r.avgDur)}</div><div class="k-n">минуты:секунды</div></div>
+    <div class="kpi glass"><div class="k-l">Пропущено входящих</div><div class="k-v ${r.inMissed ? 'down' : ''}">${I(r.inMissed)}</div><div class="k-n">перезвонили за час ${P(r.cbRate)}</div></div>
+    <div class="kpi glass"><div class="k-l">Напомнили об ОУ</div><div class="k-v">${P(r.remRate)}</div><div class="k-n">записанных получили звонок до урока</div></div></div><div class="grid">`;
+  h += chartCard('c_stc', 'Звонки по этапам воронки', '<b>Что искать:</b> этап с большим числом звонков на лида и низким дозвоном — там менеджеры тратят время впустую. Этап записывается в звонок в момент звонка (статус лида).<span class="src">звонки: статус лида в момент звонка (пишется при получении вебхука), duration</span>', 400, 's12');
+  h += chartCard('c_fc', 'Скорость первого звонка → запись на ОУ', '<b>Что искать:</b> насколько падает доля записанных на ОУ, когда первый звонок позже 15 минут. Это аргумент для правил отдела.<span class="src">первый call_out минус Дата создания; Дата ОУ заполнена</span>', 340, 's6');
+  h += chartCard('c_rem', 'Работают ли напоминания об ОУ', `<b>Что искать:</b> разницу доходимости с напоминанием и без. Сейчас: ${P(r.attRem)} против ${P(r.attNoRem)}.<span class="src">звонки в статусе «Приглашен на ОУ» до даты и времени ОУ, duration; Open lesson visited</span>`, 340, 's6');
+  h += chartCard('c_dzk', 'Звонки в дожиме → набор', '<b>Что искать:</b> после какого звонка конверсия перестаёт расти. Дальше дожимать — тратить время.<span class="src">звонки в статусе «Дожим», duration; Дожимали; Текущий статус = Набор</span>', 340, 's6');
+  h += chartCard('c_dur', 'Средняя длительность разговора по этапам', '<b>Что искать:</b> слишком короткие разговоры на дожиме — менеджер не работает с возражениями, а просто «напоминает».<span class="src">звонки: статус в момент звонка, duration > 0</span>', 340, 's6');
+  h += chartCard('c_heatc', 'Когда звоним: день недели × час', '<b>Что искать:</b> часы с низким дозвоном (в подсказке) — в это время лиды не берут трубку, звонки лучше переносить.<span class="src">звонки: created_at, duration</span>', 330, 's12');
+  h += `</div>`;
+  def('c_stc', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: 10, containLabel: true },
+    xAxis: { type: 'category', data: sts.map(s => STATUSES[s]), axisLabel: { interval: 0, rotate: 30 } }, yAxis: [{ type: 'value', name: 'звонков' }, { type: 'value', name: 'на лида' }],
+    series: [{ name: 'Дозвонились', type: 'bar', stack: 'c', data: sts.map(s => SC[s].ans) }, { name: 'Не дозвонились', type: 'bar', stack: 'c', data: sts.map(s => SC[s].calls - SC[s].ans) },
+      { name: 'Звонков на лида', type: 'line', yAxisIndex: 1, data: sts.map(s => Math.round(SC[s].calls / SC[s].leads.size * 10) / 10) },
+      { name: 'Дозвон, %', type: 'line', yAxisIndex: 1, show: false, data: sts.map(s => Math.round(SC[s].ans / SC[s].calls * 100)), tooltip: { valueFormatter: v => v + '%' } }] });
+  def('c_fc', { tooltip: { trigger: 'axis' }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: 10, containLabel: true }, xAxis: { type: 'category', data: FC_BUCKETS, axisLabel: { interval: 0, rotate: 20 } },
+    yAxis: [{ type: 'value', name: 'лидов' }, { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }],
+    series: [{ name: 'Лидов', type: 'bar', data: RES.fcB }, { name: 'Дошли до записи на ОУ, %', type: 'line', yAxisIndex: 1, data: RES.fcB.map((n, i) => n ? Math.round(RES.fcInv[i] / n * 100) : null) }] });
+  def('c_rem', { tooltip: { trigger: 'axis' }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: 10, containLabel: true }, xAxis: { type: 'category', data: ['Без напоминания', '1 напоминание', '2 и больше'] },
+    yAxis: [{ type: 'value', name: 'записано' }, { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }],
+    series: [{ name: 'Записано', type: 'bar', data: RES.remK }, { name: 'Пришли', type: 'bar', data: RES.remKc }, { name: 'Доходимость, %', type: 'line', yAxisIndex: 1, data: RES.remK.map((n, i) => n ? Math.round(RES.remKc[i] / n * 100) : null) }] });
+  def('c_dzk', { tooltip: { trigger: 'axis' }, legend: { top: 0 }, grid: { left: 10, right: 10, top: 40, bottom: 10, containLabel: true }, xAxis: { type: 'category', data: ['0', '1', '2', '3', '4', '5', '6+'], name: 'звонков' },
+    yAxis: [{ type: 'value', name: 'лидов' }, { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }],
+    series: [{ name: 'Дожатых лидов', type: 'bar', data: RES.dzK }, { name: 'Набор, %', type: 'line', yAxisIndex: 1, data: RES.dzK.map((n, i) => n ? Math.round(RES.dzKe[i] / n * 100) : null) }] });
+  def('c_dur', hbar(sts.map(s => STATUSES[s]), sts.map(s => SC[s].ans ? Math.round(SC[s].dur / SC[s].ans) : 0), { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => SEC(v) }, series: [{ type: 'bar', data: sts.map(s => SC[s].ans ? Math.round(SC[s].dur / SC[s].ans) : 0), label: { show: true, position: 'right', formatter: p => SEC(p.value) } }] }));
+  const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], hrs = Array.from({ length: 15 }, (_, i) => i + 8), hd = [];
+  days.forEach((d, y) => hrs.forEach((hh, x) => { const c = RES.X.heat[y][hh]; hd.push([x, y, c[0], c[0] ? Math.round(c[1] / c[0] * 100) : 0]); }));
+  def('c_heatc', { tooltip: { formatter: p => `${days[p.data[1]]}, ${pad(hrs[p.data[0]])}:00<br>Звонков: <b>${p.data[2]}</b><br>Дозвон: <b>${p.data[3]}%</b>` }, grid: { left: 10, right: 20, top: 10, bottom: 60, containLabel: true },
+    xAxis: { type: 'category', data: hrs.map(x => pad(x) + ':00'), splitArea: { show: true } }, yAxis: { type: 'category', data: days, splitArea: { show: true } },
+    visualMap: { min: 0, max: Math.max(1, ...hd.map(d => d[2])), calculable: true, orient: 'horizontal', left: 'center', bottom: 0, dimension: 2 }, series: [{ type: 'heatmap', data: hd, label: { show: true } }] });
+  return h;
+}
+
+/* ---------- таблицы ---------- */
+function table(id, cols, rows, defSort, opt) {
+  opt = opt || {};
+  const st = ST.sort[id] || { k: defSort, d: -1 }, q = (ST.q[id] || '').toLowerCase();
+  let rs = rows.filter(r => !q || r.name.toLowerCase().includes(q));
+  rs.sort((a, b) => { const x = a[st.k], y = b[st.k]; if (typeof x === 'string') return st.d * x.localeCompare(y, 'ru'); return st.d * ((x == null ? -1e9 : x) - (y == null ? -1e9 : y)); });
+  const avg = opt.avg || {};
+  const cell = (c, r) => {
+    const v = r[c.k];
+    if (c.t === 'bar') { const cls = avg[c.k] != null && v != null ? (c.inv ? (v > avg[c.k] + .1 ? 'bad' : v < avg[c.k] - .1 ? 'good' : '') : (v < avg[c.k] - .1 ? 'bad' : v > avg[c.k] + .1 ? 'good' : '')) : ''; return `<span class="bar ${cls}">${P(v)}<span><i style="width:${Math.min(100, Math.round((v || 0) * 100))}%"></i></span></span>`; }
+    if (c.t === 'p') return P(v); if (c.t === 'm') return MINS(v); if (c.t === 's') return SEC(v); if (c.t === 'n') return N(v); if (c.t === 'txt') return esc(v);
+    return I(v);
+  };
+  return `<div class="tbl-tools"><input class="search" placeholder="Поиск" data-q="${id}" value="${esc(ST.q[id] || '')}"><span class="muted">${rs.length} строк · нажмите на заголовок для сортировки${opt.click ? ', на строку — для фильтра' : ''}</span></div>
+    <div class="tbl-wrap" style="max-height:${opt.max || 560}px;overflow:auto"><table><thead><tr>${cols.map(c => `<th data-sort="${id}:${c.k}">${c.l}${st.k === c.k ? (st.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+    <tbody>${rs.map(r => `<tr class="${opt.active === r.name ? 'act' : ''}" ${opt.click ? `data-filter="${opt.click}:${esc(r.name)}"` : ''}>${cols.map(c => `<td>${c.k === 'name' ? '<b>' + esc(r.name) + '</b>' : cell(c, r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- страница «Менеджеры» ---------- */
+function pageManagers() {
+  const rows = Object.entries(RES.groups.manager).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec || r.calls);
+  const t = row('', RES);
+  let h = kpis() + `<div class="grid">`;
+  h += `<section class="card glass s12"><h3>Сводка по менеджерам</h3><p class="why"><b>Что искать:</b> красные значения — хуже среднего по отделу больше чем на 10 п.п., зелёные — лучше. Скорость первого звонка, напоминания и доходимость обычно объясняют разницу в наборе.</p>${table('t_mgr', [
+    { k: 'name', l: 'Менеджер' }, { k: 'leads', l: 'Лидов' }, { k: 'qualRate', l: 'Квал', t: 'p' }, { k: 'fcMed', l: 'Первый звонок', t: 'm' }, { k: 'never', l: 'Без звонка', t: 'p' },
+    { k: 'rec', l: 'Записано' }, { k: 'remRate', l: 'Напомнили', t: 'bar' }, { k: 'att', l: 'Доходимость', t: 'bar' }, { k: 'notWarned', l: 'Не предупр.' }, { k: 'came', l: 'Пришло' },
+    { k: 'dz', l: 'Дожим' }, { k: 'dzConv', l: 'Конв. дожима', t: 'bar' }, { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → продажа', t: 'bar' }, { k: 'thr', l: 'Сквозная', t: 'p' },
+    { k: 'calls', l: 'Звонков' }, { k: 'callsPerLead', l: 'На лида', t: 'n' }, { k: 'ansRate', l: 'Дозвон', t: 'p' }, { k: 'avgDur', l: 'Ср. разговор', t: 's' },
+    { k: 'inMissed', l: 'Пропущ. вход.' }, { k: 'open', l: 'Открытых' }, { k: 'stale', l: `Без движ. >${ST.staleDays} дн` }], rows, 'enr',
+    { click: 'manager', active: ST.f.manager, avg: { remRate: t.remRate, att: t.att, dzConv: t.dzConv, conv: t.conv } })}</section>`;
+  h += chartCard('c_msc', 'Звонков на лида × конверсия в продажу', '<b>Что искать:</b> правый нижний угол — много звонков, мало продаж (звонят, но не продают). Левый верхний — эффективные. Размер — набор.<span class="src">звонки, Ответственный, Open lesson visited, Текущий статус</span>', 400, 's6');
+  h += chartCard('c_mres', 'Чем закончились записи каждого менеджера', '<b>Что искать:</b> у кого больше всего «Не предупредил» и «В работе» — лиды брошены после записи.<span class="src">Ответственный, Дата ОУ, Open lesson visited, Текущий статус, Предыдущий статус</span>', 400, 's6');
+  h += chartCard('c_mfc', 'Скорость первого звонка', '<b>Что искать:</b> столбцы правее линии среднего. Красным — доля лидов, которым не позвонили вообще.<span class="src">Ответственный, первый call_out, Дата создания</span>', 460, 's6');
+  h += RES.mode === 'fixed' ? '' : chartCard('c_mst', 'Открытые лиды по давности последнего движения', '<b>Что искать:</b> длинные красные части — менеджер не успевает или забросил лиды.<span class="src">Ответственный, Текущий статус, Дата обновления в AMOCRM, последний звонок</span>', 460, 's6');
+  h += `</div>`;
+  const sc = rows.filter(r => r.came >= 3 && r.callsPerLead != null);
+  def('c_msc', { tooltip: { formatter: p => `<b>${p.data[3]}</b><br>Звонков на лида: ${p.data[0]}<br>ОУ → продажа: ${p.data[1]}%<br>Набор: ${p.data[2]}` }, grid: { left: 10, right: 30, top: 30, bottom: 30, containLabel: true },
+    xAxis: { type: 'value', name: 'звонков на лида', nameLocation: 'middle', nameGap: 26, scale: true }, yAxis: { type: 'value', name: 'ОУ → продажа, %', max: 100 },
+    series: [{ type: 'scatter', data: sc.map(r => [Math.round(r.callsPerLead * 10) / 10, Math.round((r.conv || 0) * 100), r.enr, r.name]), symbolSize: d => Math.max(8, Math.sqrt(d[2]) * 7),
+      itemStyle: { color: p => p.data[3] === ST.f.manager ? '#ee6666' : '#5470c6', opacity: .8 }, label: { show: true, position: 'top', formatter: p => p.data[3], fontSize: 10 },
+      markLine: { symbol: 'none', data: [{ yAxis: Math.round((t.conv || 0) * 100) }, { xAxis: Math.round((t.callsPerLead || 0) * 10) / 10 }], label: { formatter: 'среднее' } } }] }, p => p.data && setFilter('manager', p.data[3]));
+  const rr = rows.filter(r => r.rec > 0).sort((a, b) => b.rec - a.rec), many = rr.length > 12;
+  const MR = Object.fromEntries(Object.entries(RES.groups.manager).map(([n, a]) => [n, a]));
+  const parts = [['Набор', a => a.enr], ['В работе после ОУ', a => a.work], ['Отказ после ОУ', a => a.after], ['Не предупредил', a => a.notWarned], ['Отказ до ОУ', a => a.nsRefuse], ['Не пришли · в работе', a => a.nsWork]];
+  def('c_mres', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, type: 'scroll' }, grid: { left: 10, right: many ? 50 : 20, top: 34, bottom: 10, containLabel: true },
+    xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: rr.map(r => r.name) },
+    dataZoom: many ? [{ type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 11 }, { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [],
+    series: parts.map(([n, fn]) => ({ name: n, type: 'bar', stack: 'r', data: rr.map(r => fn(MR[r.name])) })) }, p => setFilter('manager', p.name));
+  const fr = rows.filter(r => r.leads >= 5 && r.fcMed != null).sort((a, b) => a.fcMed - b.fcMed);
+  def('c_mfc', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 50, top: 34, bottom: 10, containLabel: true },
+    xAxis: [{ type: 'value', name: 'мин' }, { type: 'value', max: 100, show: false }], yAxis: { type: 'category', inverse: true, data: fr.map(r => r.name) },
+    series: [{ name: 'Медиана первого звонка, мин', type: 'bar', data: fr.map(r => Math.round(r.fcMed)), label: { show: true, position: 'right' }, markLine: { symbol: 'none', data: [{ xAxis: Math.round(t.fcMed || 0) }], label: { formatter: 'среднее {c}' } } },
+      { name: 'Без звонка, %', type: 'bar', xAxisIndex: 1, data: fr.map(r => Math.round(r.never * 100)), itemStyle: { color: '#ee6666' } }] }, p => setFilter('manager', p.name));
+  if (RES.mode !== 'fixed') {
+    const sr = rows.filter(r => r.open > 0).sort((a, b) => b.stale - a.stale);
+    def('c_mst', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, color: ['#91cc75', '#fac858', '#fc8452', '#ee6666'], grid: { left: 10, right: 20, top: 34, bottom: 10, containLabel: true },
+      xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: sr.map(r => r.name) }, series: AGE.map((n, i) => ({ name: n, type: 'bar', stack: 'a', data: sr.map(r => r.ageB[i]) })) }, p => setFilter('manager', p.name));
+  }
+  return h;
+}
+
+/* ---------- страница «Реклама» ---------- */
+function pageSources() {
+  const cut = ST.srcCut, rows = Object.entries(RES.groups[cut]).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec);
+  const t = row('', RES);
+  const metrics = { leads: 'Лидов', qualRate: 'Квал %', invRate: 'Дошли до записи на ОУ', att: 'Доходимость', thr: 'Сквозная', enr: 'Набор' };
+  const isP = ['qualRate', 'invRate', 'att', 'thr'].includes(ST.srcMetric);
+  let h = kpis() + `<div class="grid"><section class="card glass s12" style="padding-bottom:16px"><div class="row" style="margin:0"><div class="seg">${[['source', 'Источники'], ['cabinet', 'Рекламные кабинеты'], ['campaign', 'Кампании']].map(([k, v]) => `<button class="${cut === k ? 'on' : ''}" data-set="srcCut:${k}">${v}</button>`).join('')}</div>
+    <span class="muted">Показатель рейтинга:</span><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${ST.srcMetric === k ? 'on' : ''}" data-set="srcMetric:${k}">${v}</button>`).join('')}</div></div></section>`;
+  h += chartCard('c_sq', 'Объём × качество', '<b>Что искать:</b> большие точки внизу — много лидов, но мало квала. Кандидаты на отключение или перенастройку. Пунктир — среднее.<span class="src">Источник / UTM, Текущий статус, Loss reason</span>', 460, 's6');
+  h += chartCard('c_srank', 'Рейтинг · ' + metrics[ST.srcMetric], isP ? 'Только строки от 15 лидов (доходимость и сквозная — от 5 записанных на ОУ). Нажмите на столбец, чтобы отфильтровать дашборд.<span class="src">Источник, Рекламный кабинет, utm_campaign и поля воронки</span>' : 'Нажмите на столбец, чтобы отфильтровать дашборд.<span class="src">Источник, Рекламный кабинет, utm_campaign и поля воронки</span>', 460, 's6');
+  const lbl = { source: 'Источник', cabinet: 'Кабинет', campaign: 'Кампания' }[cut];
+  h += `<section class="card glass s12"><h3>Таблица · ${lbl}</h3><p class="why"><b>Что искать:</b> строки, где «Квал» и «Дошли до записи» заметно ниже среднего: реклама приводит не тех людей.</p>${table('t_src_' + cut, [
+    { k: 'name', l: lbl }, { k: 'leads', l: 'Лидов' }, { k: 'qualRate', l: 'Квал', t: 'bar' }, { k: 'fcMed', l: 'Первый звонок', t: 'm' }, { k: 'invRate', l: 'Дошли до записи', t: 'bar' },
+    { k: 'rec', l: 'Записано' }, { k: 'att', l: 'Доходимость', t: 'bar' }, { k: 'came', l: 'Пришло' }, { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → продажа', t: 'p' }, { k: 'thr', l: 'Сквозная', t: 'p' }, { k: 'lostEarly', l: 'Отказ до квалификации' }],
+    rows, 'leads', { click: cut, active: ST.f[cut], avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att } })}</section></div>`;
+  const sq = rows.filter(r => r.leads >= 5);
+  def('c_sq', { tooltip: { formatter: p => `<b>${p.data[3]}</b><br>Лидов: ${p.data[0]}<br>Квал: ${p.data[1]}%<br>Набор: ${p.data[2]}` }, grid: { left: 10, right: 30, top: 30, bottom: 30, containLabel: true },
+    xAxis: { type: cut === 'cabinet' ? 'value' : 'log', name: 'лидов', nameLocation: 'middle', nameGap: 26 }, yAxis: { type: 'value', name: 'квал, %', min: 40, max: 100 },
+    series: [{ type: 'scatter', data: sq.map(r => [r.leads, Math.round(r.qualRate * 100), r.enr, r.name]), symbolSize: d => Math.max(7, Math.sqrt(d[2] + 1) * 6),
+      itemStyle: { opacity: .75, color: p => p.data[3] === ST.f[cut] ? '#ee6666' : '#5470c6' }, label: { show: true, position: 'top', fontSize: 10, formatter: p => p.data[0] > 40 ? p.data[3] : '' },
+      markLine: { symbol: 'none', data: [{ yAxis: Math.round((t.qualRate || 0) * 100) }], label: { formatter: 'среднее {c}%' } } }] }, p => p.data && setFilter(cut, p.data[3]));
+  const m = ST.srcMetric;
+  let rk = rows.filter(r => r[m] != null && (!isP || (['att', 'thr'].includes(m) ? r.rec >= 5 : r.leads >= 15))).sort((a, b) => b[m] - a[m]);
+  const many = rk.length > 14;
+  def('c_srank', hbar(rk.map(r => r.name), rk.map(r => ({ value: isP ? Math.round(r[m] * 100) : r[m], itemStyle: r.name === ST.f[cut] ? { color: '#ee6666' } : undefined })), {
+    xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } },
+    dataZoom: many ? [{ type: 'slider', yAxisIndex: 0, startValue: 0, endValue: 13 }, { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: true }] : [],
+    series: [{ type: 'bar', data: rk.map(r => ({ value: isP ? Math.round(r[m] * 100) : r[m], itemStyle: r.name === ST.f[cut] ? { color: '#ee6666' } : undefined })), label: { show: true, position: 'right', formatter: isP ? '{c}%' : '{c}' } }] }), p => setFilter(cut, p.name));
+  return h;
+}
+
+/* ---------- страница «Курсы» ---------- */
+function pageCourses() {
+  const rows = Object.entries(RES.groups.course).map(([n, a]) => row(n, a)).filter(r => r.leads || r.rec), t = row('', RES);
+  const metrics = { att: 'Доходимость', nwRate: 'Не предупредил', conv: 'ОУ → продажа', thr: 'Сквозная', dzConv: 'Конверсия дожима', qualRate: 'Квал %', enr: 'Набор' };
+  const m = ST.courseMetric, isP = m !== 'enr';
+  let h = kpis() + `<div class="grid">`;
+  h += chartCard('c_crank', 'Рейтинг курсов', '<b>Что искать:</b> курсы далеко от линии среднего. Сравните с причинами отказа по этому курсу на странице «Воронка и ОУ».<span class="src">Курсы и поля воронки</span>', 480, 's6',
+    `<div class="row"><div class="seg">${Object.entries(metrics).map(([k, v]) => `<button class="${m === k ? 'on' : ''}" data-set="courseMetric:${k}">${v}</button>`).join('')}</div></div>`);
+  h += chartCard('c_cflow', 'Что сейчас с лидами каждого курса', '<b>Что искать:</b> на каком шаге курс теряет больше других. Лиды, созданные в месяце.<span class="src">Дата ОУ, Open lesson visited, Текущий статус</span>', 480, 's6');
+  h += `<section class="card glass s12"><h3>Сводка по курсам</h3><p class="why"><b>Что искать:</b> сравнение курсов на одних и тех же показателях. Нажмите на строку, чтобы отфильтровать весь дашборд.</p>${table('t_crs', [
+    { k: 'name', l: 'Курс' }, { k: 'leads', l: 'Лидов' }, { k: 'qual', l: 'Квал' }, { k: 'qualRate', l: 'Квал %', t: 'bar' }, { k: 'invRate', l: 'Дошли до записи', t: 'bar' }, { k: 'rec', l: 'Записано' },
+    { k: 'att', l: 'Доходимость', t: 'bar' }, { k: 'nwRate', l: 'Не предупр.', t: 'p' }, { k: 'came', l: 'Пришло' }, { k: 'dz', l: 'Дожим' }, { k: 'dzConv', l: 'Конв. дожима', t: 'p' },
+    { k: 'enr', l: 'Набор' }, { k: 'conv', l: 'ОУ → продажа', t: 'bar' }, { k: 'thr', l: 'Сквозная', t: 'p' }, { k: 'noOu', l: 'Купили без ОУ' }], rows, 'leads',
+    { click: 'course', active: ST.f.course, avg: { qualRate: t.qualRate, invRate: t.invRate, att: t.att, conv: t.conv } })}</section></div>`;
+  const rk = rows.filter(r => r[m] != null && (m === 'qualRate' ? r.leads >= 10 : r.rec >= 5 || m === 'enr')).sort((a, b) => b[m] - a[m]);
+  def('c_crank', hbar(rk.map(r => r.name), rk.map(r => ({ value: isP ? Math.round(r[m] * 100) : r[m], itemStyle: r.name === ST.f.course ? { color: '#ee6666' } : undefined })), {
+    xAxis: { type: 'value', max: isP ? 100 : null, axisLabel: { formatter: isP ? '{value}%' : '{value}' } },
+    series: [{ type: 'bar', data: rk.map(r => ({ value: isP ? Math.round(r[m] * 100) : r[m], itemStyle: r.name === ST.f.course ? { color: '#ee6666' } : undefined })), label: { show: true, position: 'right', formatter: isP ? '{c}%' : '{c}' },
+      markLine: isP && t[m] != null ? { symbol: 'none', data: [{ xAxis: Math.round(t[m] * 100) }], label: { formatter: 'среднее {c}%' } } : undefined }] }), p => setFilter('course', p.name));
+  const CR = RES.groups.course, cn = rows.filter(r => r.leads >= 5).sort((a, b) => b.leads - a.leads).map(r => r.name);
+  const fl = [['Набор', a => a.facts[7]], ['Пришёл, без набора', a => Math.max(0, a.facts[5] - a.facts[7])], ['Записан, не пришёл', a => Math.max(0, a.facts[4] - a.facts[5])], ['Без записи на ОУ', a => Math.max(0, a.facts[0] - a.facts[4])]];
+  def('c_cflow', { tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0 }, grid: { left: 10, right: 20, top: 34, bottom: 10, containLabel: true },
+    xAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } }, yAxis: { type: 'category', inverse: true, data: cn },
+    series: fl.map(([n, fn]) => ({ name: n, type: 'bar', stack: 'f', data: cn.map(c => { const a = CR[c], tot = fl.reduce((s, [, g]) => s + g(a), 0); return tot ? Math.round(fn(a) / tot * 100) : 0; }), tooltip: { valueFormatter: v => v + '%' } })) }, p => setFilter('course', p.name));
+  return h;
+}
+
+/* ---------- шторки ---------- */
+function sheetFilters() {
+  const opt = (k, items) => `<select data-fsel="${k}"><option value="">Все</option>${items.map(i => `<option ${ST.f[k] === i ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select>`;
+  const camps = [...new Set(LEADS.map(l => l.campaign))].sort((a, b) => a.localeCompare(b, 'ru'));
+  return `<div class="grab"></div><h2>Фильтры</h2><p class="muted">Применяются ко всем страницам.</p>
+    <div class="group"><label>Курс${opt('course', COURSES.map(c => c.name))}</label><label>Менеджер${opt('manager', MANAGERS.map(m => m.name))}</label><label>Филиал${opt('branch', BRANCHES)}</label><label>Формат${opt('format', ['Оффлайн', 'Онлайн'])}</label></div>
+    <div class="group"><label>Источник${opt('source', SOURCES.map(s => s.name))}</label><label>Рекламный кабинет${opt('cabinet', CABINETS)}</label><label>Кампания${opt('campaign', camps)}</label></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="pill glass" data-reset="1">Сбросить всё</button><button class="pill primary" data-close="1">Готово</button></div>`;
+}
+function sheetSettings() {
+  return `<div class="grab"></div><h2>Настройки</h2><p class="muted">Сохраняются в этом браузере.</p>
+    <div class="muted" style="margin-top:14px">ЗВОНОК СЧИТАЕТСЯ РЕЗУЛЬТАТИВНЫМ ОТ</div><div class="group"><label>Длительность разговора<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label>
+    <label>Лид «завис», если нет движения<select data-num="staleDays">${[2, 3, 5, 7].map(v => `<option value="${v}" ${ST.staleDays === v ? 'selected' : ''}>больше ${v} дн</option>`).join('')}</select></label></div>
+    <div class="muted" style="margin-top:14px">ПРИЧИНЫ ОТКАЗА = НЕКВАЛИФИЦИРОВАННЫЙ ЛИД</div>
+    <div class="group">${LOSS_ALL.map(r => `<label>${esc(r)}<input type="checkbox" class="sw" data-nq="${esc(r)}" ${ST.nq.includes(r) ? 'checked' : ''}></label>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="pill glass" data-nqreset="1">По умолчанию</button><button class="pill primary" data-close="1">Готово</button></div>`;
+}
+
+/* ---------- главный рендер ---------- */
+function render() {
+  CHARTS.forEach(c => c.dispose()); CHARTS = []; DEFS.length = 0;
+  recompute();
+  renderNav();
+  const body = { overview: pageOverview, funnel: pageFunnel, calls: pageCalls, managers: pageManagers, sources: pageSources, courses: pageCourses }[ST.page]();
+  document.getElementById('main').innerHTML = header() + body +
+    `<p class="foot">Все цифры — демо-данные, посчитанные по правилам механики v5 и таблицы звонков. Воронка ОУ — по дате открытого урока; лиды, квал, первый звонок и сквозная воронка — по дате создания; звонки — по дате звонка. ${isClosed(ST.month) ? 'Закрытый месяц: состояние лидов на дату закрытия, «Актуально сейчас» — по текущим данным.' : ''}</p>`;
+  const theme = dark() ? 'dark' : null;
+  DEFS.forEach(d => {
+    const el = document.getElementById(d.id); if (!el) return;
+    if (d.height) el.style.height = d.height + 'px';
+    const ch = echarts.init(el, theme);
+    const o = Object.assign({ backgroundColor: 'transparent' }, d.opt);
+    ch.setOption(o, true);
+    if (d.onClick) ch.on('click', d.onClick);
+    CHARTS.push(ch);
+  });
+}
+function setFilter(k, v) { if (!v) return; ST.f[k] = ST.f[k] === v ? null : v; render(); }
+function openSheet(kind) { const sh = document.getElementById('sheet'); sh.innerHTML = kind === 'filters' ? sheetFilters() : sheetSettings(); sh.dataset.kind = kind; document.getElementById('scrim').classList.add('open'); }
+function closeSheet() { document.getElementById('scrim').classList.remove('open'); render(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-page],[data-sheet],[data-clear],[data-set],[data-sort],[data-filter],[data-go],[data-close],[data-reset],[data-nqreset]');
+  if (!t) { if (e.target.id === 'scrim') closeSheet(); return; }
+  const d = t.dataset;
+  if (d.page) { ST.page = d.page; render(); scrollTo({ top: 0 }); }
+  else if (d.sheet) openSheet(d.sheet);
+  else if (d.clear) { ST.f[d.clear] = null; render(); }
+  else if (d.set) { const [k, v] = d.set.split(':'); ST[k] = v; render(); }
+  else if (d.sort) { const [id, k] = d.sort.split(':'); const s = ST.sort[id]; ST.sort[id] = s && s.k === k ? { k, d: -s.d } : { k, d: -1 }; render(); }
+  else if (d.filter) { const i = d.filter.indexOf(':'); setFilter(d.filter.slice(0, i), d.filter.slice(i + 1)); }
+  else if (d.go) { const g = JSON.parse(d.go); if (g.filter) Object.assign(ST.f, g.filter); ST.page = g.page; render(); scrollTo({ top: 0 }); }
+  else if (d.close) closeSheet();
+  else if (d.reset) { for (const k in ST.f) ST.f[k] = null; openSheet('filters'); }
+  else if (d.nqreset) { ST.nq = NQ_DEFAULT.slice(); save(); openSheet('settings'); }
 });
-app.use(Vuetify.createVuetify({
-  theme: { defaultTheme: 'm3', themes: { m3: { dark: false, colors: {
-    primary: '#4C56C9', secondary: '#5C5D72', tertiary: '#9C4146', success: '#2E7D5B', error: '#BA1A1A',
-    background: '#FCF8FF', surface: '#FFFFFF', 'surface-variant': '#E3E1EC', 'on-surface-variant': '#46464F'
-  } } } },
-  defaults: { VBtn: { rounded: 'pill' }, VChip: { rounded: 'pill' } }
-}));
-app.mount('#app');
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'month') { ST.month = t.value; render(); }
+  else if (t.dataset.fsel) ST.f[t.dataset.fsel] = t.value || null;
+  else if (t.dataset.num) { ST[t.dataset.num] = +t.value; save(); }
+  else if (t.dataset.nq != null) { const r = t.dataset.nq; ST.nq = t.checked ? [...new Set(ST.nq.concat(r))] : ST.nq.filter(x => x !== r); save(); }
+});
+let qTimer;
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset.q) return;
+  ST.q[t.dataset.q] = t.value; clearTimeout(qTimer);
+  qTimer = setTimeout(() => { const pos = t.selectionStart, id = t.dataset.q; render(); const n = document.querySelector(`[data-q="${id}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
+});
+addEventListener('resize', () => CHARTS.forEach(c => c.resize()));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+render();
 </script>
 </body>
 </html>
