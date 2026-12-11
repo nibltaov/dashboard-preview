@@ -3,138 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#151515">
 <title>Аналитика · Лиды — PROWEB</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <style>
+/* Оформление в стиле главной proweb.uz: чёрный фон, тёмно-серые панели, синие кнопки,
+   лаймовые акценты, неоновая фиолетовая рамка. Графики ECharts — стандартные. */
 :root{
-  --bg:#F2F2F7; --glass:rgba(255,255,255,.66); --glass-strong:rgba(255,255,255,.82); --stroke:rgba(255,255,255,.7);
-  --label:#000; --label2:rgba(60,60,67,.62); --label3:rgba(60,60,67,.32); --sep:rgba(60,60,67,.14); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.08);
-  --sheet:rgba(246,246,248,.96); --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --purple:#AF52DE; --teal:#30B0C7; --indigo:#5856D6; --yellow:#FFCC00;
-  --shadow:0 8px 32px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
-  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, Roboto, "Segoe UI", sans-serif;
-  --rounded:"SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Roboto, sans-serif;
+  --bg:#000; --bar:#18181a; --foot:#161617; --surface:#232327; --surface2:#2c2c31; --surface3:#414147; --inset:#000;
+  --line:#2c2c31; --line2:#34343a;
+  --text:#fff; --text2:#a1a1a8; --text3:#6e6e76;
+  --blue:#4a83f8; --blue-soft:#8fb1ff; --blue-tint:#1c2444; --lime:#d9f84a; --yellow:#e5fe3c; --teal:#6fd4c6;
+  --violet:#8b3dff; --orange:#f2871f; --red:#ff6b62; --green:#91cc75;
+  --grad-text:linear-gradient(90deg,#a5a6ff 0%,#e49ee6 100%);
+  --grad-cta:linear-gradient(90deg,#6b93f9 0%,#d2fc7c 100%);
+  --font:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#000; --glass:rgba(44,44,46,.58); --glass-strong:rgba(44,44,46,.82); --stroke:rgba(255,255,255,.10);
-  --label:#fff; --label2:rgba(235,235,245,.62); --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.5); --fill:rgba(120,120,128,.32); --fill2:rgba(120,120,128,.2);
-  --sheet:rgba(28,28,30,.96); --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --purple:#BF5AF2; --teal:#40C8E0; --indigo:#5E5CE6; --yellow:#FFD60A;
-  --shadow:0 8px 32px rgba(0,0,0,.5);
-}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
-  background:radial-gradient(40% 35% at 15% 10%,rgba(0,122,255,.16),transparent 70%),radial-gradient(35% 30% at 85% 20%,rgba(175,82,222,.14),transparent 70%),radial-gradient(40% 35% at 70% 90%,rgba(52,199,89,.12),transparent 70%)}
-.glass{background:var(--glass);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--stroke);box-shadow:var(--shadow)}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}
-/* ---------- боковая панель ---------- */
-.side{position:fixed;left:12px;top:12px;bottom:12px;width:256px;border-radius:30px;padding:18px 12px;display:flex;flex-direction:column;gap:2px;z-index:20}
-.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px}
-.brand-ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#3E8BFF,#5856D6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-.02em}
-.brand b{display:block;font-size:16px;letter-spacing:-.01em}.brand span{font-size:12px;color:var(--label2)}
-.nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:14px;border:0;background:none;cursor:pointer;text-align:left;font-size:15px;font-weight:500;width:100%}
-.nav:hover{background:var(--fill2)}
-.nav svg{width:22px;height:22px;flex:none;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav.on{background:var(--blue);color:#fff}.nav.on svg{stroke:#fff}
-.nav .badge{margin-left:auto;font-size:12px;font-weight:600;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px}
-.side-foot{margin-top:auto;padding:12px;font-size:12px;color:var(--label2);line-height:1.45}
-/* ---------- нижняя панель (телефон) ---------- */
-.tabbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));border-radius:30px;padding:6px;gap:2px;z-index:30;max-width:calc(100% - 24px);overflow-x:auto}
-.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:6px 10px;border-radius:22px;cursor:pointer;color:var(--label2);min-width:58px}
-.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab.on{color:var(--blue);background:var(--fill2)}
-/* ---------- основная часть ---------- */
-.main{margin-left:280px;padding:28px 28px 60px;max-width:1720px}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
-.eyebrow{font-size:13px;font-weight:600;color:var(--label2);letter-spacing:.01em;margin-bottom:2px}
-h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pill{height:38px;border-radius:19px;border:0;padding:0 16px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:500}
-.pill svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pill.primary{background:var(--blue);color:#fff;border:0}
-.pill .dot{width:8px;height:8px;border-radius:50%}
-.range{height:38px;border-radius:19px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;font-size:15px}
-.range svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.range input{border:0;background:none;font:inherit;color:inherit;outline:none;width:128px}
-.range span{color:var(--label2)}
-select.pill{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 18px}
-.chip{height:30px;border-radius:15px;padding:0 6px 0 12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:var(--fill);border:0;cursor:pointer}
-.chip i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--label3);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.chip.info{padding:0 12px;cursor:default;background:var(--fill2);color:var(--label2)}
-/* ---------- сетка и карточки ---------- */
-.subtitle{font-size:16px;color:var(--label2);margin-top:4px;letter-spacing:-.005em}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---------- шапка ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--bar)}
+.topbar .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.03em;color:#fff;display:inline-flex;align-items:center;gap:12px;white-space:nowrap;cursor:pointer}
+.logo small{font-size:13px;font-weight:500;color:var(--text2);letter-spacing:0;padding-left:12px;border-left:1px solid var(--line2)}
+.menu{display:flex;gap:2px;flex:1;justify-content:center}
+.menu button{border:0;background:none;color:#d6d6db;height:40px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.menu button:hover{color:#fff;background:var(--surface)}
+.menu button.on{color:#fff;background:var(--surface3)}
+.actions{display:flex;gap:8px;margin-left:auto}
+.btn{height:44px;border:0;border-radius:12px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.blue{background:var(--blue);color:#fff}.btn.blue:hover{background:#5b8ff9}
+.btn.grad{background:var(--grad-cta);color:#000}.btn.grad:hover{filter:brightness(1.06)}
+.btn.dark{background:var(--surface);color:#fff}.btn.dark:hover{background:var(--surface2)}
+.topbar .btn{height:42px}
+/* навигация по страницам на узких экранах */
+.pnav{display:none;position:sticky;top:64px;z-index:39;background:rgba(0,0,0,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pnav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.pnav .wrap::-webkit-scrollbar{display:none}
+.pnav button{flex:none;height:38px;border:0;border-radius:12px;background:var(--surface);color:#d6d6db;padding:0 15px;font-size:14px;font-weight:500;cursor:pointer}
+.pnav button.on{background:var(--surface3);color:#fff}
+/* ---------- первый экран ---------- */
+.hero{position:relative;overflow:hidden;text-align:center;padding:52px 0 60px;
+  background:
+    radial-gradient(52% 95% at 16% 12%,rgba(38,72,214,.78) 0%,rgba(38,72,214,0) 72%),
+    radial-gradient(42% 85% at 92% 92%,rgba(104,62,224,.55) 0%,rgba(104,62,224,0) 70%),
+    linear-gradient(180deg,#081236 0%,#050a20 72%,#000 100%)}
+.hero::before,.hero::after{content:"";position:absolute;pointer-events:none;border-radius:50%}
+.hero::before{width:150%;height:120%;left:-28%;top:38%;transform:rotate(-9deg);border:2px solid rgba(178,192,255,.30);
+  box-shadow:0 0 36px rgba(140,160,255,.35),inset 0 0 36px rgba(140,160,255,.22);filter:blur(.6px)}
+.hero::after{width:125%;height:95%;left:-6%;top:56%;transform:rotate(-15deg);border:1.5px solid rgba(206,184,255,.22);
+  box-shadow:0 0 28px rgba(170,140,255,.22);filter:blur(.8px)}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{margin:0;font-size:clamp(38px,5vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.hero .lime{margin:16px auto 0;color:var(--lime);font-size:18px;font-weight:600;max-width:760px;line-height:1.35}
+.hero-row{margin-top:26px;display:flex;justify-content:center}
+.badge{display:inline-flex;align-items:baseline;gap:8px;background:var(--yellow);color:#000;border-radius:999px;padding:9px 20px;font-size:15px;
+  transform:rotate(-3deg);box-shadow:0 8px 28px rgba(229,254,60,.22)}
+.badge b{font-weight:800}
+/* ---------- панель периода и фильтров ---------- */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.chips-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:42px;border-radius:12px;border:0;padding:0 18px;background:var(--surface);color:#fff;font-size:14.5px;font-weight:500;cursor:pointer}
+.chip:hover{background:var(--surface2)}
+.chip.on{background:var(--surface3)}
+.range{height:42px;border-radius:12px;background:var(--surface);display:inline-flex;align-items:center;gap:6px;padding:0 14px;color:var(--text2)}
+.range input{border:0;background:none;color:#fff;outline:none;width:132px;color-scheme:dark}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.tag{height:32px;border-radius:999px;padding:0 14px;font-size:13px;display:inline-flex;align-items:center;gap:8px;background:#0e0e10;border:1px solid var(--line);color:var(--text2)}
+.tag.link{cursor:pointer}.tag.link:hover{color:#fff;border-color:#4a4a52}
+.tag.f{background:var(--blue-tint);border-color:rgba(98,140,255,.5);color:#dbe6ff;cursor:pointer;padding-right:6px}
+.tag i{font-style:normal;width:20px;height:20px;border-radius:50%;background:rgba(143,177,255,.25);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+/* ---------- плитки с цифрами (как карточки курсов на сайте) ---------- */
+.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kgrid.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{background:#000;border:1px solid var(--line);border-radius:18px;padding:16px 18px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;cursor:default}
+.kpi:hover{border-color:#3f3f46}
+.kpi .k-l{font-size:13.5px;font-weight:500;color:var(--teal);line-height:1.25}
+.kpi .k-v{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+/* ---------- подсказка в неоновой рамке ---------- */
+.tip{background:#000;border:1.5px solid var(--violet);border-radius:20px;padding:18px 22px;margin:0 0 22px;
+  box-shadow:0 0 0 1px rgba(139,61,255,.22),0 0 30px rgba(139,61,255,.45),inset 0 0 24px rgba(139,61,255,.16)}
+.tip h4{margin:0 0 6px;font-size:20px;font-weight:700;letter-spacing:-.02em;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;max-width:100%}
+.tip p{margin:0;color:var(--text2);font-size:14.5px;line-height:1.55}
+/* ---------- карточки с графиками ---------- */
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-.card{border-radius:26px;padding:18px 18px 12px;min-width:0;grid-column:span 6;position:relative;display:flex;flex-direction:column}
+.card{background:var(--surface);border-radius:20px;padding:22px 22px 14px;min-width:0;grid-column:span 6;display:flex;flex-direction:column}
 .s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
-.card h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.card .how{margin:6px 0 10px;font-size:14px;color:var(--label2);line-height:1.45}
-.card .how b{color:var(--label);font-weight:600}
-.take{display:flex;gap:10px;align-items:flex-start;background:rgba(0,122,255,.08);border-radius:14px;padding:11px 13px;margin:0 0 12px;font-size:15px;line-height:1.45}
-.take b{font-weight:700}
-@media (prefers-color-scheme: dark){.take{background:rgba(10,132,255,.16)}}
-.take svg,.tip svg{width:20px;height:20px;flex:none;stroke:var(--blue);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-.tip{border-radius:20px;padding:12px 16px;margin:0 0 16px;font-size:14px;color:var(--label2);display:flex;gap:10px;align-items:center;line-height:1.4}
-details.src{margin:auto 0 2px;padding-top:8px;font-size:12.5px;color:var(--label2);line-height:1.45}
-details.src summary{cursor:pointer;color:var(--label3);font-weight:500;list-style:none;width:max-content}
+.card h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.card .how{margin:8px 0 14px;font-size:14px;color:var(--text2);line-height:1.55}
+.card .how b{color:#fff;font-weight:600}
+.take{display:flex;gap:10px;align-items:flex-start;background:var(--blue-tint);border:1px solid rgba(98,140,255,.28);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.5;color:#e9eeff}
+.take b{color:var(--blue-soft);font-weight:700}
+.take svg{width:20px;height:20px;flex:none;stroke:var(--blue-soft);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+details.src{margin:auto 0 2px;padding-top:10px;font-size:12.5px;color:var(--text2);line-height:1.5}
+details.src summary{cursor:pointer;color:var(--text3);font-weight:500;list-style:none;width:max-content}
+details.src summary:hover{color:var(--text2)}
 details.src summary::-webkit-details-marker{display:none}
 details.src summary::before{content:"\203A  "}
 details.src[open] summary{margin-bottom:2px}
-.mini{font-size:13px;font-weight:600;color:var(--label2);margin:8px 0 2px}
+.mini{font-size:14px;font-weight:600;color:#fff;margin:10px 0 2px}
 .ch{width:100%;height:300px}
-/* ---------- плитки с цифрами ---------- */
-.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.kgrid.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
-.kpi{border-radius:24px;padding:16px 16px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-width:0;cursor:default}
-.kpi .k-l{font-size:13px;font-weight:600;color:var(--label2)}
-.kpi .k-v{font-family:var(--rounded);font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
-/* ---------- сегменты ---------- */
-.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:none;height:30px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer}
-.seg button.on{background:var(--glass-strong);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
-.chip.link{cursor:pointer}.chip.link:hover{background:var(--fill)}
+/* ---------- переключатели (как кнопки направлений на сайте) ---------- */
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:0;height:36px;padding:0 14px;border-radius:12px;background:var(--surface2);color:#d6d6db;font-size:14px;font-weight:500;cursor:pointer}
+.seg button:hover{color:#fff}
+.seg button.on{background:#4a4a52;color:#fff}
+.lbl{color:var(--text2);font-size:14px}
 /* ---------- плитки внутри карточек ---------- */
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 10px}
-.st{background:var(--fill2);border-radius:16px;padding:10px 12px}
-.st .l{font-size:12px;color:var(--label2)}.st .v{font-family:var(--rounded);font-size:22px;font-weight:700;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:2px 0 12px}
+.st{background:var(--inset);border-radius:14px;padding:12px 14px}
+.st .l{font-size:13px;font-weight:600;color:var(--text2)}
+.st .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:3px}
 /* ---------- таблицы ---------- */
-.tbl-wrap{overflow-x:auto;margin:0 -6px}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
-th{font-size:12px;font-weight:600;color:var(--label2);text-align:right;padding:8px 10px;border-bottom:.5px solid var(--sep);white-space:normal;max-width:118px;line-height:1.25;vertical-align:bottom;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--glass-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-td{text-align:right;padding:9px 10px;border-bottom:.5px solid var(--sep);white-space:nowrap}
-th:first-child,td:first-child{text-align:left;white-space:nowrap;max-width:none;position:sticky;left:0;background:var(--glass-strong);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:1}
-tbody tr{cursor:pointer}tbody tr:hover td{background:var(--fill2)}
-tr.act td{background:rgba(0,122,255,.12)!important}
+.tbl-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.search{height:40px;border-radius:12px;border:0;background:#000;color:#fff;padding:0 14px 0 38px;min-width:240px;outline:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center}
+.search::placeholder{color:var(--text3)}
+.count{height:30px;border-radius:999px;background:#000;color:var(--text2);font-size:13px;padding:0 12px;display:inline-flex;align-items:center}
+.tbl-wrap{overflow:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:var(--text2);text-align:right;padding:10px;border-bottom:1px solid var(--line2);white-space:normal;max-width:120px;line-height:1.25;vertical-align:bottom;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface);z-index:2}
+th:hover{color:#fff}
+td{text-align:right;padding:10px;border-bottom:1px solid #2e2e33;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:nowrap;max-width:none;position:sticky;left:0;background:var(--surface);z-index:1}
+th:first-child{z-index:3}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#2a2a2f}
+tr.act td{background:var(--blue-tint)!important}
 .bar{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
-.bar span{display:block;width:46px;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.bar span i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.bar span{display:block;width:46px;height:6px;border-radius:3px;background:#3a3a41;overflow:hidden}.bar span i{display:block;height:100%;background:var(--blue);border-radius:3px}
 .bad{color:var(--red);font-weight:600}.good{color:var(--green);font-weight:600}
-.tbl-tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
-.search{height:34px;border-radius:10px;border:0;background:var(--fill);padding:0 12px 0 32px;min-width:220px;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center}
-.muted{color:var(--label2);font-size:12.5px}
-/* ---------- шторка ---------- */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:50;display:none;align-items:flex-end;justify-content:center}
+/* ---------- окна фильтров и настроек (как форма на сайте) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
 .scrim.open{display:flex}
-.sheet{width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:32px 32px 0 0;padding:10px 20px 28px;background:var(--sheet);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-@media (min-width:900px){.scrim{align-items:center}.sheet{border-radius:32px}}
-.grab{width:38px;height:5px;border-radius:3px;background:var(--label3);margin:2px auto 12px}
-.sheet h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
-.group{background:var(--fill2);border-radius:14px;margin:10px 0;overflow:hidden}
-.group label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:.5px solid var(--sep);font-size:15px}
+.sheet{width:min(580px,100%);max-height:88vh;overflow:auto;border-radius:24px;padding:26px 24px 22px;background:var(--surface);box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.sheet h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.03em;text-align:center}
+.sheet .lead{color:var(--text2);margin:6px 0 4px;text-align:center}
+.cap{font-size:13px;font-weight:600;color:var(--text2);margin:18px 0 8px}
+.group{background:#000;border-radius:16px;overflow:hidden}
+.group label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid #1d1d21;font-size:15px}
 .group label:first-child{border-top:0}
-.group select{border:0;background:none;text-align:right;font-size:15px;color:var(--label2);max-width:60%;outline:none}
-.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .2s}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .2s}
-.sw:checked{background:var(--green)}.sw:checked::after{left:22px}
-.foot{margin:28px 4px 0;font-size:12.5px;color:var(--label2);line-height:1.5}
+.group select{border:0;background-color:var(--surface);color:#fff;border-radius:10px;height:38px;padding:0 32px 0 12px;max-width:60%;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a1a1a8' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#3a3a41;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw:checked{background:var(--blue)}.sw:checked::after{left:23px}
+.note{color:var(--text3);font-size:12.5px;text-align:center;margin:12px 0 0;line-height:1.5}
+.sheet-actions{display:flex;gap:10px;margin-top:18px}
+.sheet-actions .btn{flex:1}
+.sheet .btn.dark{background:#000}.sheet .btn.dark:hover{background:#111114}
+/* ---------- подвал ---------- */
+.foot{background:var(--foot);margin-top:56px;padding:36px 0 40px;text-align:center}
+.foot .logo{cursor:default}
+.foot p{color:var(--text2);font-size:13px;line-height:1.65;margin:12px auto 0;max-width:820px}
+.foot .copy{color:var(--text3);font-size:12.5px;margin-top:18px}
+/* ---------- адаптив ---------- */
 @media (max-width:1280px){.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.kgrid.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:900px){.kgrid,.kgrid.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .k-v{font-size:26px}.side{display:none}.tabbar{display:flex}.main{margin-left:0;padding:18px 14px 110px}.card,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}h1{font-size:30px}}
+@media (max-width:1180px){.menu{display:none}.pnav{display:block}}
+@media (max-width:900px){.kgrid,.kgrid.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .k-v{font-size:28px}.card,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  .wrap{padding:0 14px}.logo small{display:none}.topbar .btn span{display:none}.topbar .btn{padding:0 13px}.hero{padding:36px 0 44px}.hero .lime{font-size:16px}
+  .toolbar{margin-top:20px}.range{width:100%;justify-content:center}.range input{width:auto;flex:1;min-width:0}.card{padding:18px 16px 12px}.card h3{font-size:19px}.search{min-width:0;flex:1}}
 </style>
 </head>
 <body>
-<aside class="side glass" id="side"></aside>
-<nav class="tabbar glass" id="tabbar"></nav>
-<main class="main" id="main"></main>
+<header class="topbar" id="topbar"></header>
+<nav class="pnav" id="pnav"></nav>
+<main id="main"></main>
+<footer class="foot" id="foot"></footer>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -498,7 +540,6 @@ const I = v => v == null || !isFinite(v) ? '—' : Math.round(v).toLocaleString(
 const SEC = v => { if (v == null || !isFinite(v)) return '—'; const t = Math.round(v); return Math.floor(t / 60) + ':' + pad(t % 60); };
 const MS = v => { const t = Math.round(v), m = Math.floor(t / 60), s = t % 60; return m ? `${m} мин ${s} с` : `${s} с`; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 const plural = (n, a, b, c) => { n = Math.abs(Math.round(n)); const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 const dmy = d => d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4);
 const NODATA = 'за выбранный период данных недостаточно для вывода.';
@@ -522,7 +563,7 @@ const DEFS = [];
 const BULB = '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>';
 // карточка: заголовок → «Как читать» → «Вывод» → переключатели → график → «Откуда цифры» (свёрнуто)
 const chart = (id, h) => `<div class="ch" id="${id}" style="height:${h}px"></div>`;
-const card = o => `<section class="card glass ${o.cls || 's6'}"><h3>${o.title}</h3>` +
+const card = o => `<section class="card ${o.cls || 's6'}"><h3>${o.title}</h3>` +
   (o.how ? `<p class="how"><b>Как читать:</b> ${o.how}</p>` : '') +
   (o.take ? `<div class="take">${BULB}<div><b>Вывод:</b> ${o.take}</div></div>` : '') +
   (o.extra || '') + (o.body != null ? o.body : chart(o.id, o.h || 300)) +
@@ -539,37 +580,39 @@ const pctAxis = max => ({ type: 'value', max: max || 100, axisLabel: { formatter
 const avgLine = (v, txt) => v == null ? undefined : { symbol: 'none', silent: true, data: [{ xAxis: v }], label: { formatter: (txt || 'среднее') + ' {c}%' } };
 // зелёный — лучше среднего, красный — хуже (для «меньше — лучше» наоборот)
 const byAvg = (v, avg, inv) => ({ value: v, itemStyle: { color: avg == null ? BLUE : (inv ? v <= avg : v >= avg) ? GREEN : RED } });
-const stats = items => `<div class="stats">${items.map(([l, v, c, hint]) => `<div class="st"${c ? ` style="box-shadow:inset 3px 0 0 ${c}"` : ''}${hint ? ` title="${esc(hint)}"` : ''}><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+const LBL_COLOR = { [BLUE]: '#8fb1ff', [GREEN]: '#91cc75', [RED]: '#ff7b72', [YELLOW]: '#fac858' };
+const stats = items => `<div class="stats">${items.map(([l, v, c, hint]) => `<div class="st"${hint ? ` title="${esc(hint)}"` : ''}><div class="l"${c ? ` style="color:${LBL_COLOR[c] || c}"` : ''}>${l}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const seg = (key, items, cur) => `<div class="row"><div class="seg">${items.map(([k, v]) => `<button class="${cur === k ? 'on' : ''}" data-set="${key}:${k}">${v}</button>`).join('')}</div></div>`;
 
 /* =====================================================================
    ОТРИСОВКА
    ===================================================================== */
+const ICON_FILTER = '<svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+const ICON_GEAR = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>';
+const ICON_CAL = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
 function renderNav() {
-  const ic = p => `<svg viewBox="0 0 24 24">${p[3]}</svg>`;
-  document.getElementById('side').innerHTML = `<div class="brand"><div class="brand-ic">PW</div><div><b>PROWEB</b><span>staff.proweb.uz · Аналитика</span></div></div>` +
-    PAGES.map(p => `<button class="nav ${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${ic(p)}${p[1]}</button>`).join('') +
-    `<div class="side-foot">Демо-данные в формате модели «Лид» и таблицы звонков: ${LEADS.length.toLocaleString('ru-RU')} лидов, ${LEADS.reduce((s, l) => s + l.calls.length, 0).toLocaleString('ru-RU')} звонков.</div>`;
-  document.getElementById('tabbar').innerHTML = PAGES.map(p => `<button class="tab ${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${ic(p)}${p[1].split(' ')[0]}</button>`).join('');
+  const menu = PAGES.map(p => `<button class="${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${p[1]}</button>`).join('');
+  document.getElementById('topbar').innerHTML = `<div class="wrap"><a class="logo" data-page="overview">PROWEB<small>Аналитика · Лиды</small></a><nav class="menu">${menu}</nav>
+    <div class="actions"><button class="btn grad" data-sheet="filters" aria-label="Фильтры">${ICON_FILTER}<span>Фильтры</span></button><button class="btn dark" data-sheet="settings" aria-label="Настройки">${ICON_GEAR}<span>Настройки</span></button></div></div>`;
+  document.getElementById('pnav').innerHTML = `<div class="wrap">${menu}</div>`;
+  document.getElementById('foot').innerHTML = `<div class="wrap"><div class="logo">PROWEB</div>
+    <p>Демо-данные, посчитанные только из полей модели «Лид» и таблицы звонков: ${LEADS.length.toLocaleString('ru-RU')} лидов, ${LEADS.reduce((s, l) => s + l.calls.length, 0).toLocaleString('ru-RU')} звонков. Путь через открытый урок считается по дате урока в выбранном периоде, лиды и их статусы — по дате создания, звонки — по дате звонка.</p>
+    <div class="copy">© PROWEB 2026 · staff.proweb.uz · Аналитика · Лиды</div></div>`;
 }
 function header() {
   const pg = PAGES.find(p => p[0] === ST.page);
   const preset = (PRESETS.find(([, , fn]) => { const [a, b] = fn(); return a === ST.from && b === ST.to; }) || [])[0];
   const fl = { course: 'Курс', source: 'Источник', manager: 'Менеджер', branch: 'Филиал', format: 'Формат', cabinet: 'Кабинет', campaign: 'Кампания' };
-  const chips = Object.entries(ST.f).filter(([, v]) => v).map(([k, v]) => `<button class="chip" data-clear="${k}">${fl[k]}: ${esc(v)} <i>×</i></button>`).join('');
-  const info = `<span class="chip info">Только «Главная воронка» и лиды, прошедшие валидацию</span>` +
-    `<button class="chip info link" data-sheet="settings" title="Какие причины отказа считать неквалом — выбирается в настройках">Неквал: ${ST.nq.length} ${plural(ST.nq.length, 'причина', 'причины', 'причин')} отказа</button>` +
-    (ST.page === 'calls' ? `<button class="chip info link" data-sheet="settings" title="Порог меняется в настройках">Результативный звонок: ${ST.minDur === 1 ? 'больше 0 с' : 'от ' + ST.minDur + ' с'}</button>` : '');
-  return `<div class="top"><div><div class="eyebrow">Аналитика · Лиды · ${dmy(ST.from)} — ${dmy(ST.to)}</div><h1>${pg[1]}</h1><div class="subtitle">${pg[2]}</div></div>
-    <div class="tools">
-      <div class="range glass"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-        <input type="date" id="from" value="${ST.from}" min="${MIN_DATE}" max="${ST.to}" aria-label="Дата с"><span>—</span>
-        <input type="date" id="to" value="${ST.to}" min="${ST.from}" max="${MAX_DATE}" aria-label="Дата по"></div>
-      <button class="pill glass" data-sheet="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Фильтры</button>
-      <button class="pill glass" data-sheet="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Настройки</button>
-    </div></div>
-    <div class="row" style="margin:-4px 0 10px"><div class="seg">${PRESETS.map(([k, n]) => `<button class="${preset === k ? 'on' : ''}" data-preset="${k}">${n}</button>`).join('')}</div></div>
-    <div class="chips">${info}${chips}</div>`;
+  const chips = Object.entries(ST.f).filter(([, v]) => v).map(([k, v]) => `<button class="tag f" data-clear="${k}" title="Убрать фильтр">${fl[k]}: ${esc(v)} <i>×</i></button>`).join('');
+  const info = `<span class="tag">Только «Главная воронка» и лиды, прошедшие валидацию</span>` +
+    `<button class="tag link" data-sheet="settings" title="Какие причины отказа считать неквалом — выбирается в настройках">Неквал: ${ST.nq.length} ${plural(ST.nq.length, 'причина', 'причины', 'причин')} отказа</button>` +
+    (ST.page === 'calls' ? `<button class="tag link" data-sheet="settings" title="Порог меняется в настройках">Результативный звонок: ${ST.minDur === 1 ? 'больше 0 с' : 'от ' + ST.minDur + ' с'}</button>` : '');
+  return `<section class="hero"><div class="wrap"><h1>${pg[1]}</h1><p class="lime">${pg[2]}</p>
+      <div class="hero-row"><span class="badge"><b>${dmy(ST.from)} — ${dmy(ST.to)}</b>период отчёта</span></div></div></section>
+    <div class="wrap">
+    <div class="toolbar"><div class="chips-row">${PRESETS.map(([k, n]) => `<button class="chip ${preset === k ? 'on' : ''}" data-preset="${k}">${n}</button>`).join('')}</div>
+      <label class="range">${ICON_CAL}<input type="date" id="from" value="${ST.from}" min="${MIN_DATE}" max="${ST.to}" aria-label="Дата с"><span>—</span><input type="date" id="to" value="${ST.to}" min="${ST.from}" max="${MAX_DATE}" aria-label="Дата по"></label></div>
+    <div class="tags">${info}${chips}</div>`;
 }
 const KPI_DEF = r => ({
   'Пришло лидов': I(r.leads), 'Квал': I(r.qual), 'Неквал': I(r.leads - r.qual), 'Квал %': P(r.qualRate), 'Записано на ОУ': I(r.rec), 'Пришло на ОУ': I(r.came),
@@ -580,7 +623,7 @@ const KPI_DEF = r => ({
 const hintFor = l => l === 'Результативных' ? `Разговоры не короче порога из настроек (сейчас — ${ST.minDur === 1 ? 'больше 0 с' : 'от ' + ST.minDur + ' с'}).` : (HINT[l] || '');
 function kpis(list) {
   const v = KPI_DEF(row('', RES));
-  return `<div class="kgrid k${list.length > 6 ? 5 : list.length}">${list.map(l => `<div class="kpi glass" title="${esc(hintFor(l))}"><div class="k-l">${l}</div><div class="k-v">${v[l]}</div></div>`).join('')}</div>`;
+  return `<div class="kgrid k${list.length > 6 ? 5 : list.length}">${list.map(l => `<div class="kpi" title="${esc(hintFor(l))}"><div class="k-l">${l}</div><div class="k-v">${v[l]}</div></div>`).join('')}</div>`;
 }
 
 /* ---------- Обзор ---------- */
@@ -588,7 +631,7 @@ function pageOverview() {
   const cs = RES.curSt, won = cs[WON], lost = cs[LOST], tot = cs.reduce((s, x) => s + x, 0), open = tot - won - lost;
   const openTop = cs.map((v, i) => [i, v]).filter(([i]) => i !== WON && i !== LOST).sort((a, b) => b[1] - a[1])[0];
   let h = kpis(['Пришло лидов', 'Квал', 'Квал %', 'Записано на ОУ', 'Пришло на ОУ', 'Доходимость ОУ', 'Набор', 'ОУ → набор', 'Конверсия дожима', 'Звонков на лида']) +
-    `<div class="tip glass">${BULB}<span>Нажмите на полосу графика или строку таблицы — весь дашборд покажет данные только по ней. Чтобы вернуть всё, нажмите «×» у фильтра вверху. Наведите на плитку с цифрой — появится пояснение.</span></div><div class="grid">`;
+    `<div class="tip"><h4>Как пользоваться дашбордом</h4><p>Нажмите на полосу графика или строку таблицы — весь дашборд покажет данные только по ней. Чтобы вернуть всё, нажмите «×» у фильтра под первым экраном. Наведите на плитку с цифрой — появится пояснение.</p></div><div class="grid">`;
   // 1. что сейчас с лидами
   const t1 = tot ? `из ${I(tot)} ${plural(tot, 'лида', 'лидов', 'лидов')} ${I(won)} (${P(won / tot)}) уже в наборе, ${I(lost)} (${P(lost / tot)}) отказались, ${I(open)} ещё в работе${openTop && openTop[1] ? ` — больше всего на статусе ${q(STATUSES[openTop[0]])}: ${I(openTop[1])}` : ''}.` : NODATA;
   h += card({ id: 'c_now', h: 430, title: 'Что сейчас с лидами, которые пришли за период',
@@ -780,7 +823,7 @@ function table(id, cols, rows, defSort, opt) {
   };
   return `<div class="tbl-tools"><input class="search" placeholder="Поиск" data-q="${id}" value="${esc(ST.q[id] || '')}">
     <div class="seg"><button class="${full ? '' : 'on'}" data-full="${id}:0">Основные показатели</button><button class="${full ? 'on' : ''}" data-full="${id}:1">Все показатели</button></div>
-    <span class="muted">${rs.length} ${plural(rs.length, 'строка', 'строки', 'строк')}</span></div>
+    <span class="count">${rs.length} ${plural(rs.length, 'строка', 'строки', 'строк')}</span></div>
     <div class="tbl-wrap" style="max-height:${opt.max || 560}px;overflow:auto"><table><thead><tr>${show.map(c => `<th data-sort="${id}:${c.k}" title="${esc(HINT[c.l] || '')}">${c.l}${st.k === c.k ? (st.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
     <tbody>${rs.map(r => `<tr class="${opt.active === r.name ? 'act' : ''}" ${opt.click ? `data-filter="${opt.click}:${esc(r.name)}"` : ''}>${show.map(c => `<td>${c.k === 'name' ? '<b>' + esc(r.name) + '</b>' : cell(c, r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -850,7 +893,7 @@ function pageSources() {
   const metrics = { leads: 'Пришло лидов', qualRate: 'Квал %', invRate: 'Дошли до записи на ОУ', att: 'Доходимость ОУ', thr: 'Сквозная конверсия', enr: 'Набор' };
   const m = ST.srcMetric in metrics ? ST.srcMetric : 'thr', isP = ['qualRate', 'invRate', 'att', 'thr'].includes(m);
   let h = kpis(['Пришло лидов', 'Квал', 'Неквал', 'Квал %', 'Записано на ОУ', 'Набор']) +
-    `<div class="row" style="margin:0 0 14px"><span class="muted" style="font-size:14px">Смотреть по:</span><div class="seg">${[['source', 'Источникам'], ['cabinet', 'Рекламным кабинетам'], ['campaign', 'Кампаниям']].map(([k, v]) => `<button class="${cut === k ? 'on' : ''}" data-set="srcCut:${k}">${v}</button>`).join('')}</div></div><div class="grid">`;
+    `<div class="row" style="margin:0 0 14px"><span class="lbl">Смотреть по:</span><div class="seg">${[['source', 'Источникам'], ['cabinet', 'Рекламным кабинетам'], ['campaign', 'Кампаниям']].map(([k, v]) => `<button class="${cut === k ? 'on' : ''}" data-set="srcCut:${k}">${v}</button>`).join('')}</div></div><div class="grid">`;
   // 1. сколько лидов и сколько подходят
   const sq = rows.filter(r => r.leads > 0).sort((a, b) => b.leads - a.leads);
   const low = rows.filter(r => r.leads >= 15 && r.name !== 'без UTM').sort((a, b) => a.qualRate - b.qualRate)[0];
@@ -931,18 +974,18 @@ function pageCourses() {
 function sheetFilters() {
   const opt = (k, items) => `<select data-fsel="${k}"><option value="">Все</option>${items.map(i => `<option ${ST.f[k] === i ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select>`;
   const camps = [...new Set(LEADS.map(l => l.campaign))].sort((a, b) => a.localeCompare(b, 'ru'));
-  return `<div class="grab"></div><h2>Фильтры</h2><p class="muted">Применяются ко всем страницам.</p>
-    <div class="group"><label>Курс${opt('course', COURSES.map(c => c.name))}</label><label>Менеджер${opt('manager', MANAGERS.map(m => m.name))}</label><label>Филиал${opt('branch', BRANCHES)}</label><label>Формат${opt('format', ['Оффлайн', 'Онлайн'])}</label></div>
-    <div class="group"><label>Источник${opt('source', SOURCES.map(s => s.name))}</label><label>Рекламный кабинет${opt('cabinet', CABINETS)}</label><label>Кампания${opt('campaign', camps)}</label></div>
-    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="pill glass" data-reset="1">Сбросить всё</button><button class="pill primary" data-close="1">Готово</button></div>`;
+  return `<h2>Фильтры</h2><p class="lead">Применяются ко всем страницам дашборда.</p>
+    <div class="cap">Лид</div><div class="group"><label>Курс${opt('course', COURSES.map(c => c.name))}</label><label>Менеджер${opt('manager', MANAGERS.map(m => m.name))}</label><label>Филиал${opt('branch', BRANCHES)}</label><label>Формат${opt('format', ['Оффлайн', 'Онлайн'])}</label></div>
+    <div class="cap">Реклама</div><div class="group"><label>Источник${opt('source', SOURCES.map(s => s.name))}</label><label>Рекламный кабинет${opt('cabinet', CABINETS)}</label><label>Кампания${opt('campaign', camps)}</label></div>
+    <div class="sheet-actions"><button class="btn dark" data-reset="1">Сбросить всё</button><button class="btn blue" data-close="1">Готово</button></div>`;
 }
 function sheetSettings() {
-  return `<div class="grab"></div><h2>Настройки</h2><p class="muted">Сохраняются в этом браузере.</p>
-    <div class="muted" style="margin-top:14px">ЗВОНКИ</div><div class="group"><label>Звонок результативный<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label></div>
-    <div class="muted" style="margin-top:14px">ПРИЧИНЫ ОТКАЗА, ПРИ КОТОРЫХ ЛИД СЧИТАЕТСЯ НЕПОДХОДЯЩИМ (НЕКВАЛ)</div>
+  return `<h2>Настройки</h2><p class="lead">Сохраняются в этом браузере.</p>
+    <div class="cap">Звонки</div><div class="group"><label>Звонок результативный<select data-num="minDur">${[1, 10, 20, 30, 60].map(v => `<option value="${v}" ${ST.minDur === v ? 'selected' : ''}>${v === 1 ? 'больше 0 с' : 'от ' + v + ' с'}</option>`).join('')}</select></label></div>
+    <div class="cap">Причины отказа, при которых лид считается неподходящим (неквал)</div>
     <div class="group">${LOSS_ALL.map(r => `<label>${esc(r)}<input type="checkbox" class="sw" data-nq="${esc(r)}" ${ST.nq.includes(r) ? 'checked' : ''}></label>`).join('')}</div>
-    <p class="muted">В отчёт всегда входят только лиды «Главной воронки», прошедшие валидацию.</p>
-    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="pill glass" data-nqreset="1">По умолчанию</button><button class="pill primary" data-close="1">Готово</button></div>`;
+    <p class="note">В отчёт всегда входят только лиды «Главной воронки», прошедшие валидацию.</p>
+    <div class="sheet-actions"><button class="btn dark" data-nqreset="1">По умолчанию</button><button class="btn blue" data-close="1">Готово</button></div>`;
 }
 
 /* ---------- главный рендер ---------- */
@@ -951,9 +994,8 @@ function render() {
   recompute();
   renderNav();
   const body = { overview: pageOverview, funnel: pageFunnel, calls: pageCalls, managers: pageManagers, sources: pageSources, courses: pageCourses }[ST.page]();
-  document.getElementById('main').innerHTML = header() + body +
-    `<p class="foot">Демо-данные, посчитанные только из полей модели «Лид» и таблицы звонков. Путь через открытый урок считается по дате урока в выбранном периоде, лиды и их статусы — по дате создания, звонки — по дате звонка.</p>`;
-  const theme = dark() ? 'dark' : null;
+  document.getElementById('main').innerHTML = header() + body + `</div>`;
+  const theme = 'dark'; // встроенная тёмная тема ECharts: сайт чёрный, остальное — стандартный вид
   DEFS.forEach(d => {
     const el = document.getElementById(d.id); if (!el) return;
     const ch = echarts.init(el, theme);
@@ -1001,7 +1043,7 @@ document.addEventListener('input', e => {
   qTimer = setTimeout(() => { const pos = t.selectionStart, id = t.dataset.q; render(); const n = document.querySelector(`[data-q="${id}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250);
 });
 addEventListener('resize', () => CHARTS.forEach(c => c.resize()));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('scrim').classList.contains('open')) closeSheet(); });
 render();
 </script>
 </body>
