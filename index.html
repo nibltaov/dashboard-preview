@@ -592,8 +592,7 @@ const ICON_GEAR = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r=
 const ICON_CAL = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
 function renderNav() {
   const menu = PAGES.map(p => `<button class="${ST.page === p[0] ? 'on' : ''}" data-page="${p[0]}">${p[1]}</button>`).join('');
-  document.getElementById('topbar').innerHTML = `<div class="wrap"><a class="logo" data-page="overview">PROWEB<small>Аналитика · Лиды</small></a><nav class="menu">${menu}</nav>
-    <div class="actions"><button class="btn grad" data-sheet="filters" aria-label="Фильтры">${ICON_FILTER}<span>Фильтры</span></button><button class="btn dark" data-sheet="settings" aria-label="Настройки">${ICON_GEAR}<span>Настройки</span></button></div></div>`;
+  document.getElementById('topbar').innerHTML = `<div class="wrap"><a class="logo" data-page="overview">PROWEB<small>Аналитика · Лиды</small></a><nav class="menu">${menu}</nav></div></div>`;
   document.getElementById('pnav').innerHTML = `<div class="wrap">${menu}</div>`;
   document.getElementById('foot').innerHTML = `<div class="wrap"><div class="logo">PROWEB</div>
     <p>Демо-данные, посчитанные только из полей модели «Лид» и таблицы звонков: ${LEADS.length.toLocaleString('ru-RU')} лидов, ${LEADS.reduce((s, l) => s + l.calls.length, 0).toLocaleString('ru-RU')} звонков. Путь через открытый урок считается по дате урока в выбранном периоде, лиды и их статусы — по дате создания, звонки — по дате звонка.</p>
